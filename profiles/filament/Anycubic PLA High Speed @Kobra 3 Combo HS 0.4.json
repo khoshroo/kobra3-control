@@ -1,0 +1,64 @@
+{
+    "from": "User",
+    "inherits": "Anycubic PLA High Speed @Anycubic Kobra 3 0.4 nozzle",
+    "name": "Anycubic PLA High Speed @Kobra 3 Combo HS 0.4",
+    "filament_settings_id": [
+        "Anycubic PLA High Speed @Kobra 3 Combo HS 0.4"
+    ],
+    "compatible_printers": [
+        "Anycubic Kobra 3 Combo ACE Pro 0.4 nozzle"
+    ],
+    "nozzle_temperature": [
+        "215"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "225"
+    ],
+    "nozzle_temperature_range_high": [
+        "235"
+    ],
+    "filament_max_volumetric_speed": [
+        "16"
+    ],
+    "version": "2.4.0.2",
+    "hot_plate_temp": [
+        "55"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "60"
+    ],
+    "textured_plate_temp": [
+        "55"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "60"
+    ],
+    "eng_plate_temp": [
+        "55"
+    ],
+    "eng_plate_temp_initial_layer": [
+        "60"
+    ],
+    "cool_plate_temp": [
+        "55"
+    ],
+    "cool_plate_temp_initial_layer": [
+        "60"
+    ],
+    "textured_cool_plate_temp": [
+        "55"
+    ],
+    "textured_cool_plate_temp_initial_layer": [
+        "60"
+    ],
+    "supertack_plate_temp": [
+        "55"
+    ],
+    "supertack_plate_temp_initial_layer": [
+        "60"
+    ],
+    "compatible_printers_condition": "",
+    "nozzle_temperature_range_low": [
+        "200"
+    ]
+}

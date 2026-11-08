@@ -1,0 +1,182 @@
+"""Generate the "@K3 Combo HS" OrcaSlicer presets (15 process + brand filaments).
+
+    python3 tools/gen_presets.py profiles        # regenerate in place
+
+Edit the tables below (TIERS, SEAM_COMMON, FILAMENTS) rather than the JSON files for these presets,
+then regenerate and run the tests. Presets not produced here (the machine preset and the
+"Anycubic ... @Kobra 3 Combo HS 0.4" filaments) are edited directly as JSON.
+Writes <out>/process/*.json|.info and <out>/filament/*.json|.info
+"""
+import json
+import os
+import sys
+
+OUT = sys.argv[1]
+PRINTER = "Anycubic Kobra 3 Combo ACE Pro 0.4 nozzle"
+VER = "2.5.0.0"
+
+# ---------------------------------------------------------------- process
+BASE_PROCESS = {  # layer height -> (system preset to inherit, setting_id)
+    0.12: ("0.12mm Detail @Anycubic Kobra 3 0.4 nozzle", "AWLEg4FRuO88XinK"),
+    0.16: ("0.16mm Optimal @Anycubic Kobra 3 0.4 nozzle", "TTQdkZA2uJRYHhG2"),
+    0.20: ("0.20mm Standard @Anycubic Kobra 3 0.4 nozzle", "zAh3OBPup750aLrS"),
+    0.24: ("0.24mm Draft @Anycubic Kobra 3 0.4 nozzle", "xDnGqSIVqiagTsHH"),
+    0.28: ("0.28mm SuperDraft @Anycubic Kobra 3 0.4 nozzle", "2vhe6g90nuRDOMMH"),
+}
+
+# Seam hiding, shared by every profile: aligned seam (lands in corners), conditional
+# scarf joint on the outer wall (only on smooth/curved loops where a corner can't hide it),
+# wipe at loop end + before outer wall, staggered inner seams so they don't stack.
+SEAM_COMMON = {
+    "seam_position": "aligned",
+    "seam_gap": "10%",
+    "seam_slope_type": "external",
+    "seam_slope_conditional": "1",
+    "scarf_angle_threshold": "155",
+    "scarf_overhang_threshold": "40%",
+    "seam_slope_entire_loop": "0",
+    "seam_slope_start_height": "10%",
+    "seam_slope_min_length": "20",
+    "scarf_joint_flow_ratio": "1",
+    "wipe_on_loops": "1",
+    "wipe_before_external_loop": "1",
+    "role_based_wipe_speed": "1",
+    "staggered_inner_seams": "1",
+    "reduce_crossing_wall": "0",
+}
+
+TIERS = {
+    "Fast": {
+        "seam_slope_steps": "10", "scarf_joint_speed": "100", "seam_slope_inner_walls": "0", "wipe_inward": "0",
+        "wall_sequence": "inner wall/outer wall", "wall_generator": "classic", "precise_outer_wall": "0",
+        "wall_loops": "2", "top_shell_thickness": "0.8", "bottom_shell_thickness": "0.6",
+        "sparse_infill_density": "12%", "sparse_infill_pattern": "crosshatch",
+        "outer_wall_speed": "200", "inner_wall_speed": "300", "small_perimeter_speed": "50%",
+        "sparse_infill_speed": "400", "internal_solid_infill_speed": "300", "top_surface_speed": "200",
+        "gap_infill_speed": "250", "travel_speed": "500", "initial_layer_speed": "50", "initial_layer_infill_speed": "80",
+        "default_acceleration": "12000", "outer_wall_acceleration": "7000", "inner_wall_acceleration": "10000",
+        "sparse_infill_acceleration": "12000", "internal_solid_infill_acceleration": "10000",
+        "top_surface_acceleration": "5000", "travel_acceleration": "12000", "initial_layer_acceleration": "2000",
+        "default_jerk": "20", "outer_wall_jerk": "15", "inner_wall_jerk": "20", "top_surface_jerk": "15",
+        "sparse_infill_line_width": "0.45", "internal_solid_infill_line_width": "0.45",
+    },
+    "Balanced": {
+        "seam_slope_steps": "15", "scarf_joint_speed": "60", "seam_slope_inner_walls": "1", "wipe_inward": "1",
+        "wall_sequence": "inner wall/outer wall", "wall_generator": "arachne", "precise_outer_wall": "0",
+        "wall_loops": "3", "top_shell_thickness": "1.0", "bottom_shell_thickness": "0.8",
+        "sparse_infill_density": "15%", "sparse_infill_pattern": "crosshatch",
+        "outer_wall_speed": "150", "inner_wall_speed": "250", "small_perimeter_speed": "40%",
+        "sparse_infill_speed": "300", "internal_solid_infill_speed": "250", "top_surface_speed": "150",
+        "gap_infill_speed": "200", "travel_speed": "450", "initial_layer_speed": "45", "initial_layer_infill_speed": "70",
+        "default_acceleration": "10000", "outer_wall_acceleration": "5000", "inner_wall_acceleration": "8000",
+        "sparse_infill_acceleration": "10000", "internal_solid_infill_acceleration": "8000",
+        "top_surface_acceleration": "3000", "travel_acceleration": "10000", "initial_layer_acceleration": "1500",
+        "default_jerk": "15", "outer_wall_jerk": "10", "inner_wall_jerk": "15", "top_surface_jerk": "10",
+        "sparse_infill_line_width": "0.45", "internal_solid_infill_line_width": "0.42",
+    },
+    "Quality": {
+        "seam_slope_steps": "20", "scarf_joint_speed": "40", "seam_slope_inner_walls": "1", "wipe_inward": "1",
+        "wall_sequence": "inner-outer-inner wall", "wall_generator": "arachne", "precise_outer_wall": "1",
+        "wall_loops": "3", "top_shell_thickness": "1.2", "bottom_shell_thickness": "0.8",
+        "sparse_infill_density": "15%", "sparse_infill_pattern": "gyroid",
+        "outer_wall_speed": "80", "inner_wall_speed": "150", "small_perimeter_speed": "30%",
+        "sparse_infill_speed": "220", "internal_solid_infill_speed": "150", "top_surface_speed": "80",
+        "gap_infill_speed": "100", "travel_speed": "400", "initial_layer_speed": "35", "initial_layer_infill_speed": "60",
+        "default_acceleration": "6000", "outer_wall_acceleration": "2500", "inner_wall_acceleration": "5000",
+        "sparse_infill_acceleration": "8000", "internal_solid_infill_acceleration": "5000",
+        "top_surface_acceleration": "2000", "travel_acceleration": "8000", "initial_layer_acceleration": "1000",
+        "default_jerk": "9", "outer_wall_jerk": "7", "inner_wall_jerk": "9", "top_surface_jerk": "7",
+        "sparse_infill_line_width": "0.42", "internal_solid_infill_line_width": "0.42",
+    },
+}
+
+
+def write(kind, name, data, base_id):
+    d = os.path.join(OUT, kind)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, name + ".json"), "w") as f:
+        json.dump(data, f, indent=4)
+    with open(os.path.join(d, name + ".info"), "w") as f:
+        f.write(f"sync_info = create\nuser_id = \nsetting_id = \nbase_id = {base_id}\nupdated_time = 0\n")
+
+
+for lh, (base, sid) in BASE_PROCESS.items():
+    for tier, t in TIERS.items():
+        name = f"{lh:.2f}mm {tier} @K3 Combo HS"
+        p = {"from": "User", "inherits": base, "name": name, "print_settings_id": name,
+             "compatible_printers": [PRINTER], "compatible_printers_condition": "", "version": VER,
+             "layer_height": f"{lh:.2f}", "initial_layer_print_height": "0.2",
+             "line_width": "0.42", "outer_wall_line_width": "0.42", "inner_wall_line_width": "0.45",
+             "top_surface_line_width": "0.40", "initial_layer_line_width": "0.50",
+             "top_surface_pattern": "monotonicline", "only_one_wall_top": "1",
+             "enable_arc_fitting": "1", "accel_to_decel_enable": "1", "accel_to_decel_factor": "50%",
+             "enable_overhang_speed": "1", "overhang_1_4_speed": "0", "overhang_2_4_speed": "50",
+             "overhang_3_4_speed": "30", "overhang_4_4_speed": "15", "bridge_speed": "30", "internal_bridge_speed": "70",
+             "enable_prime_tower": "1", "prime_tower_width": "35", "prime_volume": "20", "prime_tower_brim_width": "5",
+             "flush_into_support": "1",
+             **SEAM_COMMON, **t}
+        # thin layers: shells by thickness keep the same physical skin; very thin layers get gentler first-layer
+        write("process", name, p, sid)
+
+# ---------------------------------------------------------------- filament
+BASE_FIL = {  # system preset -> setting_id
+    "PLA": ("Anycubic PLA @Anycubic Kobra 3 0.4 nozzle", "qw4uL96miCLTNE7b"),
+    "PLA+": ("Anycubic PLA+ @Anycubic Kobra 3 0.4 nozzle", "1va1bLu3J0b5GQt3"),
+    "PLA HS": ("Anycubic PLA High Speed @Anycubic Kobra 3 0.4 nozzle", "Sio4qE22N2krNjx1"),
+    "PLA Matte": ("Anycubic PLA Matte @Anycubic Kobra 3 0.4 nozzle", "kVOaVF3YyfGrXTdW"),
+    "PETG": ("Anycubic PETG @Anycubic Kobra 3 0.4 nozzle", "qe2wYLf7CEMjmfxj"),
+    "ABS": ("Generic ABS @Anycubic Kobra 3 0.4 nozzle", "W3GiC5YLzxbbjXLY"),
+}
+
+
+PLATES = ("hot_plate_temp", "textured_plate_temp", "eng_plate_temp", "cool_plate_temp",
+          "textured_cool_plate_temp", "supertack_plate_temp")
+
+
+def bed(temp, first):
+    # Same temperature whatever plate type is selected (Kobra 3 has one PEI sheet).
+    return {k: [str(temp)] for k in PLATES} | {k + "_initial_layer": [str(first)] for k in PLATES}
+
+
+PLA_COOL = {"fan_min_speed": ["100"], "fan_max_speed": ["100"], "close_fan_the_first_x_layers": ["1"],
+            "overhang_fan_speed": ["100"], "slow_down_layer_time": ["6"], "slow_down_min_speed": ["20"],
+            "filament_retraction_length": ["0.8"], "filament_retraction_speed": ["40"]}
+PETG_COOL = {"fan_min_speed": ["40"], "fan_max_speed": ["80"], "close_fan_the_first_x_layers": ["3"],
+             "overhang_fan_speed": ["100"], "slow_down_layer_time": ["10"], "slow_down_min_speed": ["20"],
+             "filament_retraction_length": ["1.2"], "filament_retraction_speed": ["40"]}
+ABS_COOL = {"fan_min_speed": ["0"], "fan_max_speed": ["20"], "close_fan_the_first_x_layers": ["3"],
+            "overhang_fan_speed": ["60"], "overhang_fan_threshold": ["50%"], "slow_down_layer_time": ["15"],
+            "slow_down_min_speed": ["20"], "filament_retraction_length": ["1.0"], "filament_retraction_speed": ["40"],
+            "during_print_exhaust_fan_speed": ["0"], "complete_print_exhaust_fan_speed": ["0"]}
+
+# (vendor, product, base, temp, first temp, range low, range high, bed, bed first, vol mm3/s, flow, extra)
+# Temperatures are manufacturer values +5 °C for the hardened steel nozzle, volumetric limits ~10% lower.
+FILAMENTS = [
+    ("Xtrusion", "PLA Plus", "PLA+", 220, 225, 205, 235, 55, 60, 11, 0.98, PLA_COOL),
+    ("Xtrusion", "PLA Matte", "PLA Matte", 225, 230, 210, 240, 55, 60, 9, 1.00, PLA_COOL),
+    ("Xtrusion", "PETG Pro", "PETG", 255, 260, 235, 270, 70, 75, 9, 1.00, PETG_COOL),
+    ("Xtrusion", "ABS Plus", "ABS", 265, 270, 245, 280, 90, 95, 11, 0.98, ABS_COOL),
+    ("Xtrusion", "ABS Premium", "ABS", 240, 250, 225, 260, 85, 90, 13, 0.94,
+     ABS_COOL | {"fan_min_speed": ["30"], "fan_max_speed": ["50"]}),
+    ("TrustFil", "Pro PLA", "PLA HS", 220, 225, 205, 240, 55, 60, 14, 0.98, PLA_COOL),
+    ("TrustFil", "PLA Plus", "PLA+", 220, 225, 205, 240, 55, 60, 11, 0.98, PLA_COOL),
+    ("Generic Iran", "PLA", "PLA", 215, 220, 200, 230, 55, 60, 10, 0.98, PLA_COOL),
+    ("Generic Iran", "PETG", "PETG", 245, 250, 230, 260, 70, 75, 8, 0.98, PETG_COOL),
+    ("Generic Iran", "ABS", "ABS", 255, 260, 235, 270, 90, 95, 10, 0.98, ABS_COOL),
+]
+
+TYPE = {"PLA": "PLA", "PLA+": "PLA", "PLA HS": "PLA", "PLA Matte": "PLA", "PETG": "PETG", "ABS": "ABS"}
+
+for vendor, prod, b, t, t0, lo, hi, bt, bt0, vol, flow, extra in FILAMENTS:
+    base, sid = BASE_FIL[b]
+    name = f"{vendor} {prod} @K3 Combo HS"
+    f = {"from": "User", "inherits": base, "name": name, "filament_settings_id": [name],
+         "compatible_printers": [PRINTER], "compatible_printers_condition": "", "version": VER,
+         "filament_vendor": [vendor], "filament_type": [TYPE[b]],
+         "nozzle_temperature": [str(t)], "nozzle_temperature_initial_layer": [str(t0)],
+         "nozzle_temperature_range_low": [str(lo)], "nozzle_temperature_range_high": [str(hi)],
+         "filament_max_volumetric_speed": [str(vol)], "filament_flow_ratio": [f"{flow:.2f}"],
+         **bed(bt, bt0), **extra}
+    write("filament", name, f, sid)
+
+print("ok")

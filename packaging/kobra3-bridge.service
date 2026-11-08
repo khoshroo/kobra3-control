@@ -1,0 +1,12 @@
+[Unit]
+Description=Kobra 3 Control - OrcaSlicer bridge (OctoPrint-compatible API on 127.0.0.1)
+After=network-online.target
+
+[Service]
+Environment=PYTHONPATH=@APP@
+ExecStart=@VENV@/bin/python -P -m kobra3 bridge
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

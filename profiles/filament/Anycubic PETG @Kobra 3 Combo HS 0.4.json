@@ -1,0 +1,64 @@
+{
+    "from": "User",
+    "inherits": "Anycubic PETG @Anycubic Kobra 3 0.4 nozzle",
+    "name": "Anycubic PETG @Kobra 3 Combo HS 0.4",
+    "filament_settings_id": [
+        "Anycubic PETG @Kobra 3 Combo HS 0.4"
+    ],
+    "compatible_printers": [
+        "Anycubic Kobra 3 Combo ACE Pro 0.4 nozzle"
+    ],
+    "nozzle_temperature": [
+        "235"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "235"
+    ],
+    "nozzle_temperature_range_high": [
+        "260"
+    ],
+    "filament_max_volumetric_speed": [
+        "7"
+    ],
+    "version": "2.4.0.2",
+    "hot_plate_temp": [
+        "70"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "75"
+    ],
+    "textured_plate_temp": [
+        "70"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "75"
+    ],
+    "eng_plate_temp": [
+        "70"
+    ],
+    "eng_plate_temp_initial_layer": [
+        "75"
+    ],
+    "cool_plate_temp": [
+        "70"
+    ],
+    "cool_plate_temp_initial_layer": [
+        "75"
+    ],
+    "textured_cool_plate_temp": [
+        "70"
+    ],
+    "textured_cool_plate_temp_initial_layer": [
+        "75"
+    ],
+    "supertack_plate_temp": [
+        "70"
+    ],
+    "supertack_plate_temp_initial_layer": [
+        "75"
+    ],
+    "compatible_printers_condition": "",
+    "nozzle_temperature_range_low": [
+        "230"
+    ]
+}

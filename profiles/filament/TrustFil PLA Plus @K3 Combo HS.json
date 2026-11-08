@@ -1,0 +1,97 @@
+{
+    "from": "User",
+    "inherits": "Anycubic PLA+ @Anycubic Kobra 3 0.4 nozzle",
+    "name": "TrustFil PLA Plus @K3 Combo HS",
+    "filament_settings_id": [
+        "TrustFil PLA Plus @K3 Combo HS"
+    ],
+    "compatible_printers": [
+        "Anycubic Kobra 3 Combo ACE Pro 0.4 nozzle"
+    ],
+    "compatible_printers_condition": "",
+    "version": "2.5.0.0",
+    "filament_vendor": [
+        "TrustFil"
+    ],
+    "filament_type": [
+        "PLA"
+    ],
+    "nozzle_temperature": [
+        "220"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "225"
+    ],
+    "nozzle_temperature_range_low": [
+        "205"
+    ],
+    "nozzle_temperature_range_high": [
+        "240"
+    ],
+    "filament_max_volumetric_speed": [
+        "11"
+    ],
+    "filament_flow_ratio": [
+        "0.98"
+    ],
+    "hot_plate_temp": [
+        "55"
+    ],
+    "textured_plate_temp": [
+        "55"
+    ],
+    "eng_plate_temp": [
+        "55"
+    ],
+    "cool_plate_temp": [
+        "55"
+    ],
+    "textured_cool_plate_temp": [
+        "55"
+    ],
+    "supertack_plate_temp": [
+        "55"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "60"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "60"
+    ],
+    "eng_plate_temp_initial_layer": [
+        "60"
+    ],
+    "cool_plate_temp_initial_layer": [
+        "60"
+    ],
+    "textured_cool_plate_temp_initial_layer": [
+        "60"
+    ],
+    "supertack_plate_temp_initial_layer": [
+        "60"
+    ],
+    "fan_min_speed": [
+        "100"
+    ],
+    "fan_max_speed": [
+        "100"
+    ],
+    "close_fan_the_first_x_layers": [
+        "1"
+    ],
+    "overhang_fan_speed": [
+        "100"
+    ],
+    "slow_down_layer_time": [
+        "6"
+    ],
+    "slow_down_min_speed": [
+        "20"
+    ],
+    "filament_retraction_length": [
+        "0.8"
+    ],
+    "filament_retraction_speed": [
+        "40"
+    ]
+}
