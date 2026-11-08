@@ -6,6 +6,7 @@ import hashlib
 from . import config
 from .discovery import find_printer
 from .gcode import ace_mapping, used_filaments
+from .gcode_live import remember_job
 from .lan import KobraLan, LanError, upload_file
 
 
@@ -43,6 +44,7 @@ def send_and_print(filename: str, data: bytes, mapping: list[dict] | None = None
         say("starting")
         k.start_print(remote, len(data), hashlib.md5(data).hexdigest(), mapping,
                       auto_leveling=cfg.get("auto_leveling", True))
+    remember_job(remote, data)  # lets the status page follow this print line by line
     return mapping
 
 

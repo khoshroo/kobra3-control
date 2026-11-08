@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QProgressBar, QVBoxLayou
 
 from .. import strings as S
 from ..widgets import ask, button, card, label
+from .live import LivePanel
 
 ACTIVE = {"printing", "auto_leveling", "preheating", "heating", "busy", "resuming", "busy_feed"}
 PAUSED = {"paused", "pausing"}
@@ -35,6 +36,7 @@ class StatusPage(QWidget):
         job = card()
         g = QGridLayout(job)
         self.job_file = label(S.NO_JOB, "title", wrap=True)
+        self.job_file.setProperty("latin", True)  # file names keep their Latin digits (0.2_12m33s)
         self.progress = QProgressBar()
         self.progress.setRange(0, 100)
         self.layer = label("", "muted")
@@ -58,6 +60,8 @@ class StatusPage(QWidget):
             row.addWidget(b)
         row.addStretch()
         root.addLayout(row)
+        self.live = LivePanel()
+        root.addWidget(self.live, 1)
         root.addStretch()
         self.firmware = label("", "muted")
         root.addWidget(self.firmware)
@@ -100,3 +104,4 @@ class StatusPage(QWidget):
         self.btn_pause.setEnabled(bool(proj) and not paused)
         self.btn_resume.setEnabled(bool(proj) and paused)
         self.btn_cancel.setEnabled(bool(proj))
+        self.live.set_info(info)

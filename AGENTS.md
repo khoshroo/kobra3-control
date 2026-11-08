@@ -26,6 +26,7 @@ kobra3/
   lan.py         printer protocol: /info, /ctrl handshake (AES), upload, MQTT/TLS client, commands
   discovery.py   find printers: parallel probe of local subnets on TCP 18910 (/info)
   gcode.py       which filaments a .gcode/.gcode.3mf uses; automatic & manual ACE slot mapping
+  gcode_live.py  Persian explanation of each G-code line; estimate the current line (layer + time); job copies
   printing.py    send_and_print(): check idle -> upload -> start with mapping (used by GUI and bridge)
   bridge.py      OctoPrint-compatible API + status page for Orca's Device tab
   orca.py        find Orca data dirs; install presets (with backup); export edited presets back
@@ -40,7 +41,8 @@ kobra3/
     strings.py       ALL user-visible text (Persian) + Jalali date, durations, error translation
     theme.py         stylesheet, fonts (Vazirmatn FD = Persian digits, Vazirmatn = Latin digits)
     widgets.py       label()/button()/card()/Swatch, ltr() bidi isolation, dialogs
-    pages/           one module per tab: status, ace, files, send, profiles, gcode, settings, mapping(dialog)
+    pages/           one module per tab: status (+ live.py G-code panel), ace, files, send, profiles, gcode,
+                     settings, mapping(dialog)
 profiles/{machine,process,filament}/   <name>.json + <name>.info pairs, exactly as Orca stores them
 tools/
   gen_presets.py   generates the "@K3 Combo HS" process + brand filament presets from tables
@@ -123,6 +125,19 @@ tools/slice_test.sh                                             # real Orca CLI 
 - New tab: create `gui/pages/<name>.py` with a QWidget, add it in `main_window.py`, add strings.
 - After GUI changes, run `tools/screenshot.py` and look at every PNG (RTL/bidi mistakes are only
   visible there).
+
+## Live G-code panel (status page)
+
+The firmware reports only `curr_layer` (+1 at every `;LAYER_CHANGE` line), whole-number `progress` and
+minutes; no line or byte position (checked: `info` reports and every MQTT push during a print). So
+`gcode_live.Follower` puts the layer boundary exactly and moves inside the layer by time: per-line seconds
+from our own estimate (length / feed rate), scaled by a ratio that starts at Orca's estimate / ours and is
+re-learnt from each layer seen start-to-end (median of the last 5; pauses don't count). The UI says it is
+an estimate. The file comes from `DATA_DIR/jobs` (`printing.send_and_print` keeps the last 8 sent files),
+else an OrcaSlicer temp slice matching the "_12m33s" time in the name and the layer count, else the user
+picks it. Explanations: `gcode_live.step()`; keep coordinates inside `ltr()` (RTL text reorders them) and
+avoid brackets next to numbers. `gui/pages/live.py` draws rows with its own `OneLine` delegate: Qt's
+default draws unwrapped cells left-to-right, which reverses the Persian sentence.
 
 ## ACE -> Orca filament sync
 

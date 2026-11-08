@@ -15,7 +15,8 @@ if command -v systemctl >/dev/null && [ -f "$UNIT" ]; then
 fi
 rm -f "$HOME/.local/bin/kobra3-control" \
       "$HOME/.local/share/applications/kobra3-control.desktop" \
-      "$HOME/.local/share/icons/hicolor/scalable/apps/kobra3-control.svg"
+      "$HOME/.local/share/icons/hicolor/scalable/apps/kobra3-control.svg" \
+      "$HOME"/.local/share/icons/hicolor/*x*/apps/kobra3-control.png
 rm -rf "$DATA/app" "$DATA/venv"
 
 if [ "${1:-}" = "--purge" ]; then

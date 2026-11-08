@@ -70,6 +70,7 @@ The G-code itself only emits `T<n>` on filament change (see the machine preset's
 
 ## Observed behaviour
 
+- During a print the printer reports no line number or file position: only `curr_layer`, integer `progress`, `print_time`/`remain_time` in minutes (both in `info` replies and pushed reports). The firmware counts layers at `;LAYER_CHANGE` (or Cura's `;LAYER:`). `multiColorBox/autoUpdateInfo` is pushed when the ACE loads a slot (`loaded_slot`).
 - After cancelling during heat-up the nozzle target can stay at the print temperature
   (seen: 225 °C while `free`). Turn it off on the touchscreen; there is no LAN command for idle temps.
 - Wi-Fi latency to the printer varies a lot (4–220 ms); right after boot `/info` may time out for

@@ -28,7 +28,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(S.APP_NAME)
         if icon:
             self.setWindowIcon(icon)
-        self.resize(900, 680)
+        self.resize(960, 780)
         self.cfg = config.load()
         self.slots: list[dict] = []
         self.light_on = False

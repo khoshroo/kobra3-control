@@ -86,8 +86,24 @@ if [ "$DO_DESKTOP" = 1 ]; then
   APPS_DIR="$HOME/.local/share/applications"
   mkdir -p "$ICON_DIR" "$APPS_DIR"
   cp "$APP/assets/kobra3-control.svg" "$ICON_DIR/"
+  # PNG sizes too: some panels (KDE task manager, docks) only look up raster icons
+  QT_QPA_PLATFORM=offscreen "$VENV/bin/python" -I - "$APP/assets/kobra3-control.svg" "$HOME/.local/share/icons/hicolor" <<'PY' || warn "could not render PNG icons"
+import sys
+from pathlib import Path
+from PySide6.QtGui import QGuiApplication, QIcon
+app = QGuiApplication([])
+icon = QIcon(sys.argv[1])
+for n in (16, 22, 24, 32, 48, 64, 128, 256):
+    d = Path(sys.argv[2]) / f"{n}x{n}" / "apps"
+    d.mkdir(parents=True, exist_ok=True)
+    icon.pixmap(n, n).save(str(d / "kobra3-control.png"))
+PY
   sed "s|@BIN@|$BIN|" "$APP/packaging/kobra3-control.desktop" > "$APPS_DIR/kobra3-control.desktop"
   command -v update-desktop-database >/dev/null && update-desktop-database "$APPS_DIR" 2>/dev/null || true
+  command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
+  # KDE reads menu entries and icons from its own cache (sycoca); without a rebuild the task bar
+  # shows a blank icon for the new app
+  for k in kbuildsycoca6 kbuildsycoca5; do command -v $k >/dev/null && { $k >/dev/null 2>&1 || true; break; }; done
 fi
 
 # ---------------------------------------------------------------- bridge service
