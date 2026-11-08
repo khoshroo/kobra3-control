@@ -68,3 +68,11 @@ def test_three_speed_tiers_per_layer_height():
     for h in heights:
         for tier in ("Fast", "Balanced", "Quality"):
             assert f"{h}mm {tier} @K3 Combo HS" in names
+
+
+def test_no_precise_wall_with_sandwich_wall_order():
+    """Orca ignores (and warns about) precise_outer_wall with outer-inner / inner-outer-inner order."""
+    for f in (PROFILES / "process").glob("*.json"):
+        d = json.loads(f.read_text())
+        if d.get("wall_sequence") in ("outer wall/inner wall", "inner-outer-inner wall"):
+            assert d.get("precise_outer_wall") != "1", f.name

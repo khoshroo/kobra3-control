@@ -29,9 +29,10 @@ kobra3/
   printing.py    send_and_print(): check idle -> upload -> start with mapping (used by GUI and bridge)
   bridge.py      OctoPrint-compatible API + status page for Orca's Device tab
   orca.py        find Orca data dirs; install presets (with backup); export edited presets back
+  orca_sync.py   ACE slots -> Orca's remembered filament list (OrcaSlicer.conf), flush matrix; Orca must be closed
   config.py      ~/.config/kobra3-control/config.json (printer ip/serial, bridge port, auto leveling)
   gcode_ref.py   G-code reference data (Persian): every firmware command, what runs from a file, tutorial
-  __main__.py    CLI: gui | bridge | discover | status | profiles list|install|export
+  __main__.py    CLI: gui | bridge | discover | status | profiles list|install|export | ace-to-orca
   gui/
     app.py           QApplication setup (RTL, fonts, stylesheet)
     main_window.py   header + tabs, wires worker signals to pages
@@ -122,6 +123,17 @@ tools/slice_test.sh                                             # real Orca CLI 
 - New tab: create `gui/pages/<name>.py` with a QWidget, add it in `main_window.py`, add strings.
 - After GUI changes, run `tools/screenshot.py` and look at every PNG (RTL/bidi mistakes are only
   visible there).
+
+## ACE -> Orca filament sync
+
+`kobra3/orca_sync.py` (GUI: ACE tab button; CLI: `python -m kobra3 ace-to-orca [--dry-run]`).
+Loaded slots become Orca filaments 1..n in slot order, with the slot colour and a preset per slot
+(user choice in config `ace_presets`, else `DEFAULT_PRESETS` per material). It edits the Combo
+printer's entry in `OrcaSlicer.conf` → `orca_presets` (`filament`, `filament_01`…, comma-separated
+`filament_colors`, `flush_volumes_matrix` n×n `|`-joined), format taken from Orca 2.5
+`PresetBundle::export_selections/load_selections`. Orca rewrites the file when it exits, so `sync()`
+refuses while Orca runs, and it backs the file up first. Flush volumes use Orca's colour formula
+(`FlushVolCalc.cpp`). If a future Orca changes these keys, re-read those functions.
 
 ## G-code reference
 

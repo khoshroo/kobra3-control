@@ -76,7 +76,7 @@ TIERS = {
     },
     "Quality": {
         "seam_slope_steps": "20", "scarf_joint_speed": "40", "seam_slope_inner_walls": "1", "wipe_inward": "1",
-        "wall_sequence": "inner-outer-inner wall", "wall_generator": "arachne", "precise_outer_wall": "1",
+        "wall_sequence": "inner-outer-inner wall", "wall_generator": "arachne", "precise_outer_wall": "0",  # Orca ignores precise wall with this sequence (and warns)
         "wall_loops": "3", "top_shell_thickness": "1.2", "bottom_shell_thickness": "0.8",
         "sparse_infill_density": "15%", "sparse_infill_pattern": "gyroid",
         "outer_wall_speed": "80", "inner_wall_speed": "150", "small_perimeter_speed": "30%",

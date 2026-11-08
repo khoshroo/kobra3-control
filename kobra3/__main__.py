@@ -8,6 +8,8 @@ Commands:
   profiles list            show Orca installs and the project's presets
   profiles install         back up Orca's user presets, then install the project's presets
   profiles export [--all]  copy presets edited in Orca back into the project's profiles/ folder
+  ace-to-orca [--dry-run]  put the ACE's loaded filaments (preset + colour per slot) into Orca's
+                           filament list; Orca must be closed (presets per slot: config "ace_presets")
 """
 from __future__ import annotations
 
@@ -27,6 +29,8 @@ def main(argv=None) -> int:
     p = sub.add_parser("profiles")
     p.add_argument("action", choices=["list", "install", "export"])
     p.add_argument("--all", action="store_true", help="export: include every user preset, not just this project's")
+    a = sub.add_parser("ace-to-orca")
+    a.add_argument("--dry-run", action="store_true", help="only show what would be set")
     args = ap.parse_args(argv)
 
     if args.cmd in (None, "gui"):
@@ -54,6 +58,29 @@ def main(argv=None) -> int:
         from .printing import resolve_printer_ip
         with KobraLan(resolve_printer_ip()) as k:
             print(json.dumps({"info": k.printer_info(), "ace": k.ace()}, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.cmd == "ace-to-orca":
+        from . import orca, orca_sync
+        from .lan import KobraLan
+        from .printing import resolve_printer_ip
+        with KobraLan(resolve_printer_ip()) as k:
+            box = k.ace()
+        fils = orca_sync.plan(box.get("slots", []), config.load().get("ace_presets"))
+        for i, f in enumerate(fils):
+            print(f"Orca filament {i + 1} <- ACE slot {f.slot + 1}: {f.preset} {orca_sync._hex(f.rgb)}")
+        if args.dry_run:
+            return 0
+        installs = orca.find_installs()
+        if not installs:
+            print("OrcaSlicer not found", file=sys.stderr)
+            return 1
+        try:
+            for inst in installs:
+                print(f"{inst.label}: done (backup: {orca_sync.sync(inst, fils)})")
+        except (orca_sync.OrcaRunning, orca_sync.MissingPreset) as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
         return 0
 
     if args.cmd == "profiles":

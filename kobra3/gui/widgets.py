@@ -77,5 +77,10 @@ def error(parent: QWidget, raw: str) -> None:
     QMessageBox.warning(parent, S.ERROR, S.error_text(raw))
 
 
+def warn(parent: QWidget, text: str) -> None:
+    """A warning that is already written in Persian (error() is for raw English errors)."""
+    QMessageBox.warning(parent, S.ERROR, text)
+
+
 def info(parent: QWidget, text: str) -> None:
     QMessageBox.information(parent, S.DONE, text)

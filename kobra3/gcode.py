@@ -7,8 +7,9 @@ import zipfile
 
 
 def _hex_rgb(h: str) -> list[int]:
-    h = h.strip().lstrip("#")[:6]
-    return [int(h[i:i + 2], 16) for i in (0, 2, 4)] if len(h) == 6 else [255, 255, 255]
+    """First #RRGGBB in an entry; Orca may quote it ("#F2754E") or add alpha. White if there is none."""
+    m = re.search(r"#?([0-9A-Fa-f]{6})", h)
+    return [int(m.group(1)[i:i + 2], 16) for i in (0, 2, 4)] if m else [255, 255, 255]
 
 
 def gcode_text(data: bytes) -> str:
@@ -34,7 +35,7 @@ def used_filaments(data: bytes) -> list[tuple[int, list[int], str]]:
     colours = colours.group(1).split(";") if colours else ["#FFFFFF"]
     types = types.group(1).split(";") if types else ["PLA"]
     used = sorted({int(t) for t in re.findall(r"^T(\d+)", text, re.M)}) or [0]
-    return [(i, _hex_rgb(colours[min(i, len(colours) - 1)]), types[min(i, len(types) - 1)].strip())
+    return [(i, _hex_rgb(colours[min(i, len(colours) - 1)]), types[min(i, len(types) - 1)].strip().strip('"'))
             for i in used]
 
 

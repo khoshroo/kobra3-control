@@ -61,3 +61,10 @@ def test_manual_mapping_takes_colour_and_type_from_slot():
     m = manual_mapping([(0, 2)], SLOTS)
     assert m == [{"paint_index": 0, "ams_index": 2, "paint_color": [0, 7, 200, 255],
                   "ams_color": [0, 7, 200], "material_type": "PLA"}]
+
+
+def test_used_filaments_accepts_quoted_and_odd_colours():
+    """Orca can write quoted values (seen: HTTP 502 'invalid literal for int() with base 16')."""
+    data = b'T0\nT1\nT2\n; filament_colour = "#112233";"#AABBCCFF";""\n; filament_type = "PLA";"PETG";ABS\n'
+    assert used_filaments(data) == [(0, [0x11, 0x22, 0x33], "PLA"), (1, [0xAA, 0xBB, 0xCC], "PETG"),
+                                    (2, [255, 255, 255], "ABS")]
