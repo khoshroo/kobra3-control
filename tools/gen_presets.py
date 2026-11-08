@@ -1,5 +1,7 @@
 """Generate the "@K3 Combo HS" OrcaSlicer presets (15 process + brand filaments).
 
+Tables: TIERS (speed/quality per tier), SEAM_COMMON, SUPPORT_COMMON, BRIDGE_COMMON, FILAMENTS.
+
     python3 tools/gen_presets.py profiles        # regenerate in place
 
 Edit the tables below (TIERS, SEAM_COMMON, FILAMENTS) rather than the JSON files for these presets,
@@ -45,6 +47,44 @@ SEAM_COMMON = {
     "reduce_crossing_wall": "0",
 }
 
+# Supports: tuned to come off cleanly and leave a clean underside. Sources in docs/profiles.md.
+# Organic tree supports (least contact, easiest to remove), also on the model surface (Anycubic's base
+# only supports from the plate, which leaves overhangs above the model unsupported).
+# Top/bottom Z gap ~0.2 mm, as a whole number of layers: Orca rounds it to layers for Organic and
+# whenever a prime tower is printed (always, in multi-colour), so 0.12 mm layers get 2 layers (0.24).
+SUPPORT_COMMON = {
+    "support_type": "tree(auto)", "support_style": "organic",
+    "support_on_build_plate_only": "0", "support_remove_small_overhang": "1",
+    "support_interface_bottom_layers": "2", "support_bottom_interface_spacing": "0.5",
+    "support_base_pattern": "default", "support_base_pattern_spacing": "2.5",
+    "support_interface_pattern": "auto", "support_line_width": "0.42",
+    "support_interface_not_for_body": "1",
+    "tree_support_angle_slow": "25", "tree_support_tip_diameter": "0.8", "tree_support_top_rate": "30%",
+    "tree_support_auto_brim": "1", "tree_support_wall_count": "0",
+    # bridges anchored on both ends up to 10 mm print without support; normal supports skip bridges
+    "max_bridge_length": "10", "bridge_no_support": "1",
+}
+
+# Bridges and overhangs. Thick external bridges stay off: smoother, and tree supports can fuse to them
+# (OrcaSlicer issue #16011). Internal thick bridges + an extra external bridge layer, as the Orca wiki
+# recommends; overhang walls reversed on even layers (internal walls only, so the outer wall stays smooth).
+BRIDGE_COMMON = {
+    "thick_bridges": "0", "thick_internal_bridges": "1", "bridge_flow": "0.9", "internal_bridge_flow": "1",
+    "bridge_density": "100%", "enable_extra_bridge_layer": "external_bridge_only",
+    "detect_overhang_wall": "1", "extra_perimeters_on_overhangs": "1",
+    "overhang_reverse": "1", "overhang_reverse_internal_only": "1",
+    # Orca forces the threshold to 0% whenever internal_only is on (ConfigManipulation.cpp); anything else
+    # makes every load of the preset show up as "modified"
+    "overhang_reverse_threshold": "0%",
+}
+
+
+def support_gap(lh):
+    """~0.2 mm as the nearest whole number of layers (see SUPPORT_COMMON): 0.12 -> 0.24, 0.16 -> 0.16."""
+    n = max(1, round(0.2 / lh))
+    return f"{n * lh:.2f}"
+
+
 TIERS = {
     "Fast": {
         "seam_slope_steps": "10", "scarf_joint_speed": "100", "seam_slope_inner_walls": "0", "wipe_inward": "0",
@@ -59,6 +99,11 @@ TIERS = {
         "top_surface_acceleration": "5000", "travel_acceleration": "12000", "initial_layer_acceleration": "2000",
         "default_jerk": "20", "outer_wall_jerk": "15", "inner_wall_jerk": "20", "top_surface_jerk": "15",
         "sparse_infill_line_width": "0.45", "internal_solid_infill_line_width": "0.45",
+        "detect_thin_wall": "1",  # classic walls need it for walls thinner than two lines (Arachne doesn't)
+        "support_threshold_angle": "30", "support_interface_top_layers": "2", "support_interface_spacing": "0.5",
+        "support_object_xy_distance": "0.4", "support_speed": "150", "support_interface_speed": "80",
+        "tree_support_branch_angle_organic": "45", "dont_filter_internal_bridges": "disabled",
+        "ironing_type": "no ironing",
     },
     "Balanced": {
         "seam_slope_steps": "15", "scarf_joint_speed": "60", "seam_slope_inner_walls": "1", "wipe_inward": "1",
@@ -73,6 +118,10 @@ TIERS = {
         "top_surface_acceleration": "3000", "travel_acceleration": "10000", "initial_layer_acceleration": "1500",
         "default_jerk": "15", "outer_wall_jerk": "10", "inner_wall_jerk": "15", "top_surface_jerk": "10",
         "sparse_infill_line_width": "0.45", "internal_solid_infill_line_width": "0.42",
+        "support_threshold_angle": "30", "support_interface_top_layers": "2", "support_interface_spacing": "0.4",
+        "support_object_xy_distance": "0.4", "support_speed": "120", "support_interface_speed": "60",
+        "tree_support_branch_angle_organic": "45", "dont_filter_internal_bridges": "disabled",
+        "ironing_type": "no ironing",
     },
     "Quality": {
         "seam_slope_steps": "20", "scarf_joint_speed": "40", "seam_slope_inner_walls": "1", "wipe_inward": "1",
@@ -87,6 +136,14 @@ TIERS = {
         "top_surface_acceleration": "2000", "travel_acceleration": "8000", "initial_layer_acceleration": "1000",
         "default_jerk": "9", "outer_wall_jerk": "7", "inner_wall_jerk": "9", "top_surface_jerk": "7",
         "sparse_infill_line_width": "0.42", "internal_solid_infill_line_width": "0.42",
+        # denser interface = smoother underside; slower interface lines sit flatter
+        "support_threshold_angle": "35", "support_interface_top_layers": "3", "support_interface_spacing": "0.25",
+        "support_object_xy_distance": "0.35", "support_speed": "100", "support_interface_speed": "40",
+        "tree_support_branch_angle_organic": "40",
+        "dont_filter_internal_bridges": "limited",  # less pillowing on curved/slanted tops
+        # ironing only the topmost flat surface (all top surfaces costs much more time)
+        "ironing_type": "topmost", "ironing_flow": "12%", "ironing_spacing": "0.12", "ironing_speed": "30",
+        "ironing_inset": "0.21",
     },
 }
 
@@ -114,7 +171,8 @@ for lh, (base, sid) in BASE_PROCESS.items():
              "overhang_3_4_speed": "30", "overhang_4_4_speed": "15", "bridge_speed": "30", "internal_bridge_speed": "70",
              "enable_prime_tower": "1", "prime_tower_width": "35", "prime_volume": "20", "prime_tower_brim_width": "5",
              "flush_into_support": "1",
-             **SEAM_COMMON, **t}
+             "support_top_z_distance": support_gap(lh), "support_bottom_z_distance": support_gap(lh),
+             **SEAM_COMMON, **SUPPORT_COMMON, **BRIDGE_COMMON, **t}
         # thin layers: shells by thickness keep the same physical skin; very thin layers get gentler first-layer
         write("process", name, p, sid)
 
@@ -138,13 +196,17 @@ def bed(temp, first):
     return {k: [str(temp)] for k in PLATES} | {k + "_initial_layer": [str(first)] for k in PLATES}
 
 
+# support_material_interface_fan_speed: full fan on support interfaces so they don't fuse to the part
 PLA_COOL = {"fan_min_speed": ["100"], "fan_max_speed": ["100"], "close_fan_the_first_x_layers": ["1"],
+            "support_material_interface_fan_speed": ["100"],
             "overhang_fan_speed": ["100"], "slow_down_layer_time": ["6"], "slow_down_min_speed": ["20"],
             "filament_retraction_length": ["0.8"], "filament_retraction_speed": ["40"]}
 PETG_COOL = {"fan_min_speed": ["40"], "fan_max_speed": ["80"], "close_fan_the_first_x_layers": ["3"],
+             "support_material_interface_fan_speed": ["100"],  # PETG bonds to its supports; cool it hard
              "overhang_fan_speed": ["100"], "slow_down_layer_time": ["10"], "slow_down_min_speed": ["20"],
              "filament_retraction_length": ["1.2"], "filament_retraction_speed": ["40"]}
 ABS_COOL = {"fan_min_speed": ["0"], "fan_max_speed": ["20"], "close_fan_the_first_x_layers": ["3"],
+            "support_material_interface_fan_speed": ["60"],  # some cooling, not enough to warp
             "overhang_fan_speed": ["60"], "overhang_fan_threshold": ["50%"], "slow_down_layer_time": ["15"],
             "slow_down_min_speed": ["20"], "filament_retraction_length": ["1.0"], "filament_retraction_speed": ["40"],
             "during_print_exhaust_fan_speed": ["0"], "complete_print_exhaust_fan_speed": ["0"]}

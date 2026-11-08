@@ -60,5 +60,8 @@
     "compatible_printers_condition": "",
     "nozzle_temperature_range_low": [
         "200"
+    ],
+    "support_material_interface_fan_speed": [
+        "100"
     ]
 }

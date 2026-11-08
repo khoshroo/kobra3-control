@@ -59,6 +59,8 @@ class ProfilesPage(QWidget):
             self.orca_lay.addWidget(label(S.ORCA_FOUND.format(label=inst.label), "title"))
             self.orca_lay.addWidget(label(S.ORCA_COUNTS.format(**inst.count()), "muted"))
             self.orca_lay.addWidget(label(ltr(str(inst.root)), "muted"))
+            old = orca.stale(inst, config.load()["bridge_port"])
+            self.orca_lay.addWidget(label(S.ORCA_STALE.format(n=len(old)) if old else S.ORCA_CURRENT, wrap=True))
 
     def _install(self):
         installs = orca.find_installs()

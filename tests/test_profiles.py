@@ -76,3 +76,58 @@ def test_no_precise_wall_with_sandwich_wall_order():
         d = json.loads(f.read_text())
         if d.get("wall_sequence") in ("outer wall/inner wall", "inner-outer-inner wall"):
             assert d.get("precise_outer_wall") != "1", f.name
+
+
+@pytest.mark.parametrize("path", presets("process"), ids=lambda p: p.stem)
+def test_supports_tuned_for_clean_removal(path):
+    d = json.loads(path.read_text())
+    lh = float(d["layer_height"])
+    assert d["support_type"] == "tree(auto)" and d["support_style"] == "organic"
+    assert d["support_on_build_plate_only"] == "0", "overhangs above the model need support too"
+    for key in ("support_top_z_distance", "support_bottom_z_distance"):
+        gap = float(d[key])
+        layers = gap / lh
+        # Orca rounds the gap to whole layers (Organic / prime tower), so set it that way: ~0.2 mm
+        assert abs(layers - round(layers)) < 1e-6 and round(layers) >= 1, (key, gap)
+        assert 0.15 <= gap <= 0.3, (key, gap)
+    assert int(d["support_interface_top_layers"]) >= 2
+    assert float(d["support_object_xy_distance"]) >= 0.35
+    # thick external bridges fuse to tree supports (OrcaSlicer #16011)
+    assert d["thick_bridges"] == "0"
+    assert d["enable_extra_bridge_layer"] in ("external_bridge_only", "apply_to_all")
+
+
+@pytest.mark.parametrize("path", presets("process"), ids=lambda p: p.stem)
+def test_ironing_only_in_quality(path):
+    d = json.loads(path.read_text())
+    if "Quality" in d["name"]:
+        assert d["ironing_type"] == "topmost"
+    else:
+        assert d["ironing_type"] == "no ironing"
+
+
+@pytest.mark.parametrize("path", presets("filament"), ids=lambda p: p.stem)
+def test_filament_cools_support_interface(path):
+    d = json.loads(path.read_text())
+    assert int(d["support_material_interface_fan_speed"][0]) >= 60
+
+
+def test_stale_detects_content_changes(tmp_path, monkeypatch):
+    from kobra3 import orca
+    monkeypatch.setattr(orca, "DATA_DIR", tmp_path / "data")
+    inst = orca.OrcaInstall("test", tmp_path)
+    (tmp_path / "user").mkdir()
+    assert len(orca.stale(inst)) == sum(len(v) for v in orca.project_presets().values())
+    orca.install(inst)
+    assert orca.stale(inst) == []
+    f = next((inst.user_dir / "process").glob("*.json"))
+    f.write_text(f.read_text().replace('"', '"', 1).replace("{", '{"x": "1",', 1))
+    assert orca.stale(inst) == [f.stem]
+
+
+def test_no_values_orca_rewrites_on_load():
+    # Orca's ConfigManipulation changes these on load; the preset would always show as modified
+    for p in (PROFILES / "process").glob("*.json"):
+        d = json.loads(p.read_text())
+        if d.get("overhang_reverse_internal_only") == "1":
+            assert d.get("overhang_reverse_threshold") == "0%", p.name

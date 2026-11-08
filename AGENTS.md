@@ -48,7 +48,8 @@ tools/
   gen_presets.py   generates the "@K3 Combo HS" process + brand filament presets from tables
   gen_gcode_doc.py writes docs/gcode.md from kobra3/gcode_ref.py (--check: is it current?)
   flatten.py       resolves "inherits" chains (needs Orca 2.4 JSON system profiles) for CLI slicing
-  slice_test.sh    slices a model with every preset via the Orca CLI; prints time/grams/result
+  slice_test.sh    slices a model with every preset via the Orca CLI; prints time/grams/result (SUPPORT=1)
+  make_test_models.py  writes tools/models/support_test.stl (bridge + flat lip + 45° wall)
   screenshot.py    renders every GUI tab to PNG, connected to the real printer (offscreen)
 tests/             pytest: gcode mapping, profile rules, Persian strings/Jalali, bridge HTTP
 packaging/         systemd unit + .desktop templates (@APP@/@VENV@/@BIN@ filled by install.sh)
@@ -97,7 +98,10 @@ tools/slice_test.sh                                             # real Orca CLI 
   hardened-steel nozzle, ~10% lower volumetric speed; keep retraction ≤1.2 mm (direct drive).
   Then: `python3 tools/gen_presets.py profiles && .venv/bin/python -m pytest -q && tools/slice_test.sh`.
   Document the source in `docs/profiles.md`.
-- **Process tiers / seam settings**: edit `TIERS` / `SEAM_COMMON` in `gen_presets.py`, regenerate.
+- **Process tiers / seam / support / bridge settings**: edit `TIERS`, `SEAM_COMMON`, `SUPPORT_COMMON`,
+  `BRIDGE_COMMON` in `gen_presets.py`, regenerate. Support Z gaps must be whole layers (Orca rounds them
+  for Organic and with a prime tower; tests enforce it). Check supports with
+  `SUPPORT=1 ARRANGE=0 tools/slice_test.sh profiles /tmp/x tools/models/support_test.stl`.
 - **Machine preset or the "Anycubic … @Kobra 3 Combo HS 0.4" filaments**: hand-edited JSON.
 - Rules enforced by `tests/test_profiles.py`: name == file name; `from: User`; has `inherits` and a
   `.info` with `base_id`; `compatible_printers` contains the Combo machine preset; every filament

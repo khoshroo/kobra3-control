@@ -81,16 +81,35 @@ def install(inst: OrcaInstall, bridge_port: int = 7126) -> tuple[int, Path]:
         dst = inst.user_dir / kind
         dst.mkdir(parents=True, exist_ok=True)
         for js in files:
-            data = json.loads(js.read_text())
-            if kind == "machine":  # point Orca's "send" at this computer's bridge
-                data["host_type"] = "octoprint"
-                data["print_host"] = f"127.0.0.1:{bridge_port}"
+            # the machine preset points Orca's "send" at this computer's bridge
+            data = _installed_form(kind, json.loads(js.read_text()), bridge_port)
             (dst / js.name).write_text(json.dumps(data, indent=4, ensure_ascii=False))
             info = js.with_suffix(".info")
             if info.exists():
                 (dst / info.name).write_text(info.read_text())
             n += 1
     return n, bk
+
+
+def _installed_form(kind: str, data: dict, bridge_port: int) -> dict:
+    if kind == "machine":
+        data = dict(data, host_type="octoprint", print_host=f"127.0.0.1:{bridge_port}")
+    return data
+
+
+def stale(inst: OrcaInstall, bridge_port: int = 7126) -> list[str]:
+    """Project presets that are missing in Orca or differ from the installed copy (by content, not count)."""
+    out = []
+    for kind, files in project_presets().items():
+        for js in files:
+            dst = inst.user_dir / kind / js.name
+            try:
+                same = json.loads(dst.read_text()) == _installed_form(kind, json.loads(js.read_text()), bridge_port)
+            except (OSError, ValueError):
+                same = False
+            if not same:
+                out.append(js.stem)
+    return out
 
 
 def export(inst: OrcaInstall, include_all: bool = False) -> list[str]:
