@@ -1,9 +1,10 @@
 """«ACE Pro»: the four slots, the dryer, and sending the loaded filaments to OrcaSlicer."""
 from __future__ import annotations
 
-from PySide6.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtCore import QLocale
+from PySide6.QtWidgets import QComboBox, QDoubleSpinBox, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 
-from ... import config, orca, orca_sync
+from ... import config, orca, orca_sync, pressure
 from .. import strings as S
 from ..widgets import Swatch, button, card, info, label, warn
 
@@ -14,6 +15,7 @@ class AcePage(QWidget):
     def __init__(self, worker):
         super().__init__()
         self.box: dict = {}
+        self.pa: list = []  # per slot: (row widget, spin box, hint label)
         root = QVBoxLayout(self)
         root.setSpacing(14)
         grid = QGridLayout()
@@ -38,6 +40,7 @@ class AcePage(QWidget):
             lay.addWidget(material)
             lay.addWidget(state)
             lay.addWidget(preset)
+            lay.addWidget(self._pa_row(i))
             grid.addWidget(c, i // 2, i % 2)
             self.slots.append((sw, material, state, preset))
         root.addLayout(grid)
@@ -58,6 +61,65 @@ class AcePage(QWidget):
         root.addWidget(label(S.TO_ORCA_HINT, "muted", wrap=True))
         root.addStretch()
 
+    def _pa_row(self, slot: int) -> QWidget:
+        """Pressure advance input under the preset: value, reset button, where the default comes from."""
+        w = QWidget()
+        col = QVBoxLayout(w)
+        col.setContentsMargins(0, 0, 0, 0)
+        row = QHBoxLayout()
+        spin = QDoubleSpinBox()
+        spin.setRange(pressure.MIN, pressure.MAX)
+        spin.setDecimals(3)
+        spin.setSingleStep(0.002)
+        spin.setLocale(QLocale.c())  # "0.040", as Orca and the firmware write it
+        spin.setProperty("latin", True)
+        spin.setKeyboardTracking(False)  # one change per Enter / arrow, not per typed digit
+        spin.setMinimumWidth(100)
+        spin.setButtonSymbols(QDoubleSpinBox.NoButtons)  # the style draws them as slivers; arrow keys / wheel work
+        spin.setToolTip(S.PA_TIP)
+        spin.valueChanged.connect(lambda v, s=slot: self._pa_changed(s, v))
+        reset = button(S.PA_RESET)
+        reset.clicked.connect(lambda _c=False, s=slot: self._pa_changed(s, None))
+        row.addWidget(label(S.PA_LABEL))
+        row.addWidget(spin)
+        row.addWidget(reset)
+        row.addStretch()
+        hint = label("", "muted", wrap=True)
+        col.addLayout(row)
+        col.addWidget(hint)
+        w.hide()
+        self.pa.append((w, spin, hint))
+        return w
+
+    def _slot_preset(self, slot: int) -> str | None:
+        return self.slots[slot][3].currentText() or None
+
+    def _show_pa(self, slot: int, cfg: dict):
+        w, spin, hint = self.pa[slot]
+        preset = self._slot_preset(slot)
+        default = pressure.default_value(preset)
+        mine = pressure.user_value(cfg, slot, preset)
+        if not spin.hasFocus():
+            spin.blockSignals(True)
+            spin.setValue(default if mine is None else mine)
+            spin.blockSignals(False)
+        v = f"{default:g}"
+        if mine is not None:
+            hint.setText(S.PA_HINT_USER.format(v=v))
+        elif pressure.preset_value(preset) is not None:
+            hint.setText(S.PA_HINT_CAL.format(v=v))
+        else:
+            hint.setText(S.PA_HINT_STOCK.format(v=v))
+        w.show()
+
+    def _pa_changed(self, slot: int, value: float | None):
+        cfg = config.load()
+        pressure.set_user_value(cfg, slot, self._slot_preset(slot), value)
+        config.save(cfg)
+        if value is None:
+            self.pa[slot][1].clearFocus()
+        self._show_pa(slot, cfg)
+
     def set_ace(self, box: dict):
         self.box = box or {}
         if not box:
@@ -65,7 +127,8 @@ class AcePage(QWidget):
             return
         slots = {s["index"]: s for s in box.get("slots", [])}
         loaded_slot = box.get("loaded_slot", -1)
-        choices = config.load().get("ace_presets") or {}
+        cfg = config.load()
+        choices = cfg.get("ace_presets") or {}
         presets = orca_sync.filament_presets()
         for i, (sw, material, state, combo) in enumerate(self.slots):
             s = slots.get(i, {})
@@ -82,11 +145,13 @@ class AcePage(QWidget):
                 if current and combo.currentText() != current:
                     combo.setCurrentText(current)
                 combo.setVisible(bool(names))
+                self._show_pa(i, cfg)
             else:
                 sw.set_rgb(None)
                 material.setText("—")
                 state.setText(S.SLOT_EMPTY)
                 combo.hide()
+                self.pa[i][0].hide()
         d = box.get("drying_status") or {}
         if d.get("status") == 1:
             self.dryer.setText(S.DRYER_ON.format(temp=d.get("target_temp"), left=S.duration(d.get("remain_time"))))
@@ -98,6 +163,7 @@ class AcePage(QWidget):
         cfg = config.load()
         cfg.setdefault("ace_presets", {})[str(slot)] = self.slots[slot][3].currentText()
         config.save(cfg)
+        self._show_pa(slot, cfg)  # a typed value belongs to the old preset; show the new one's
 
     def _to_orca(self):
         try:

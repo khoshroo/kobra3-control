@@ -29,7 +29,7 @@ QPushButton[role="primary"] {{ background: {ACCENT}; border-color: {ACCENT}; col
 QPushButton[role="danger"] {{ background: #5a2a2a; border-color: {BAD}; color: #ffd9d9; }}
 QPushButton[role="primary"]:disabled, QPushButton[role="danger"]:disabled {{
     background: #2c2f35; border-color: #3a3e45; color: #777; }}
-QLineEdit, QComboBox, QSpinBox {{ background: #2c2f35; border: 1px solid #454a53; border-radius: 6px; padding: 5px 8px; }}
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox {{ background: #2c2f35; border: 1px solid #454a53; border-radius: 6px; padding: 5px 8px; }}
 QProgressBar {{ background: #2c2f35; border: none; border-radius: 6px; height: 14px; text-align: center; }}
 QProgressBar::chunk {{ background: {ACCENT}; border-radius: 6px; }}
 QTableWidget {{ background: #25282d; gridline-color: #33363c; border: none; }}

@@ -7,7 +7,7 @@ English UI jargon. Technical names that people actually say in Persian stay as t
 (ACE Pro, OrcaSlicer, G-code, آی‌پی).
 """
 
-APP_NAME = "کنترل کوبرا ۳"
+APP_NAME = "کبرا ۳ کوفتی من"
 
 # ---- printer states reported by the firmware -> what a person would say
 STATES = {
@@ -121,6 +121,13 @@ DRYER_OFF = "خشک‌کن خاموش است"
 ACE_CLIMATE = "دمای داخل ACE: {temp}°   رطوبت: {hum}٪"
 ACE_NOT_FOUND = "ACE Pro پیدا نشد."
 ACE_PRESET_TIP = "پروفایل Orca برای این اسلات. وقتی فیلامنت‌ها را به Orca می‌فرستید، همین انتخاب می‌شود."
+PA_LABEL = "Pressure advance"
+PA_TIP = ("Pressure advance این اسلات. موقع فرستادن فایل، بعد از هر تعویض فیلامنت در G-code نوشته می‌شود. "
+          "عدد درست را با تست Pressure advance در Orca پیدا کنید.")
+PA_RESET = "پیش‌فرض"
+PA_HINT_CAL = "پیش‌فرض: {v}، کالیبره‌شده."
+PA_HINT_STOCK = "پیش‌فرض: {v}، عدد خود پرینتر (کالیبره نشده)."
+PA_HINT_USER = "عدد خودتان. پیش‌فرض: {v}."
 TO_ORCA = "فرستادن فیلامنت‌ها به Orca"
 TO_ORCA_HINT = ("فیلامنت‌های پر ACE به همان ترتیب اسلات‌ها، با رنگ و پروفایل انتخاب‌شده، در Orca گذاشته می‌شوند. "
                 "این‌طوری هر رنگ موقع چاپ از اسلات خودش برداشته می‌شود. Orca باید بسته باشد.")

@@ -96,5 +96,8 @@
     ],
     "filament_retraction_speed": [
         "40"
+    ],
+    "pressure_advance": [
+        "0.04"
     ]
 }

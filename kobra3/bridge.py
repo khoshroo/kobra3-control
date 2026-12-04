@@ -37,7 +37,7 @@ td{{padding:4px 0 4px 16px}} td:first-child{{color:#999}} .muted{{color:#999}}
 </style></head><body>
 <h1><span class="dot"></span>{name} — {state}</h1>
 <table>{info}</table>
-<div class="muted">برای کنترل کامل پرینتر، برنامهٔ «کنترل کوبرا ۳» را باز کنید.
+<div class="muted">برای کنترل کامل پرینتر، برنامهٔ «کبرا ۳ کوفتی من» را باز کنید.
 از OrcaSlicer همیشه با «Upload and Print» بفرستید.</div>
 <h1 style="margin-top:24px">ارسال‌های اخیر</h1><table>{recent}</table>
 </body></html>"""

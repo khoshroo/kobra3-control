@@ -92,8 +92,8 @@ def test_supports_tuned_for_clean_removal(path):
         assert 0.15 <= gap <= 0.3, (key, gap)
     assert int(d["support_interface_top_layers"]) >= 2
     assert float(d["support_object_xy_distance"]) >= 0.35
-    # thick external bridges fuse to tree supports (OrcaSlicer #16011)
-    assert d["thick_bridges"] == "0"
+    # thick external bridges fuse to tree supports (OrcaSlicer #16011), so bridges are never supported
+    assert d["thick_bridges"] == "0" or d["bridge_no_support"] == "1"
     assert d["enable_extra_bridge_layer"] in ("external_bridge_only", "apply_to_all")
 
 
@@ -131,3 +131,12 @@ def test_no_values_orca_rewrites_on_load():
         d = json.loads(p.read_text())
         if d.get("overhang_reverse_internal_only") == "1":
             assert d.get("overhang_reverse_threshold") == "0%", p.name
+
+
+def test_bridges_print_thick_and_unsupported():
+    # from the support test print: thin bridges sagged over 30 mm, and extra perimeters on overhangs
+    # printed the supported lip as loops (tools/support_check.py catches the loops)
+    for p in (PROFILES / "process").glob("*.json"):
+        d = json.loads(p.read_text())
+        assert d["thick_bridges"] == "1" and d["bridge_no_support"] == "1", p.name
+        assert d["extra_perimeters_on_overhangs"] == "0", p.name

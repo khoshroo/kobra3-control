@@ -135,4 +135,4 @@ if [ "$DO_PROFILES" = 1 ]; then
   "$BIN" profiles install || warn "OrcaSlicer not found; open Orca once, then run: $BIN profiles install"
 fi
 
-say "Done. Open «کنترل کوبرا ۳» from the menu, or run: $BIN"
+say "Done. Open «کبرا ۳ کوفتی من» from the menu, or run: $BIN"

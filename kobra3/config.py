@@ -16,6 +16,7 @@ DEFAULTS = {
     "bridge_port": 7126,     # OrcaSlicer's print host points at 127.0.0.1:<bridge_port>
     "auto_leveling": True,   # bed leveling before every print started by this app/bridge
     "ace_presets": {},       # {"<slot 0-3>": Orca filament preset} chosen in the ACE tab (orca_sync)
+    "ace_pa": {},            # {"<slot 0-3>": {"preset", "value"}} pressure advance typed in the ACE tab (pressure)
 }
 
 

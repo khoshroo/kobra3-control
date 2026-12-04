@@ -61,17 +61,24 @@ SUPPORT_COMMON = {
     "support_interface_not_for_body": "1",
     "tree_support_angle_slow": "25", "tree_support_tip_diameter": "0.8", "tree_support_top_rate": "30%",
     "tree_support_auto_brim": "1", "tree_support_wall_count": "0",
-    # bridges anchored on both ends up to 10 mm print without support; normal supports skip bridges
-    "max_bridge_length": "10", "bridge_no_support": "1",
+    # bridges up to 50 mm print in the air as thick bridges (the user's choice): supports under a thick
+    # bridge fuse to it (Orca #16011). For tree supports max_bridge_length is what decides; Orca's tooltip:
+    # "set it to a very large value if you don't want any bridges to be supported". Longer ones get support.
+    "max_bridge_length": "50", "bridge_no_support": "1",
 }
 
-# Bridges and overhangs. Thick external bridges stay off: smoother, and tree supports can fuse to them
-# (OrcaSlicer issue #16011). Internal thick bridges + an extra external bridge layer, as the Orca wiki
-# recommends; overhang walls reversed on even layers (internal walls only, so the outer wall stays smooth).
+# Bridges and overhangs. Thick external bridges (line height = nozzle diameter): Orca's tooltip says thin
+# bridges are "generally reliable only for shorter spans", and thin ones sagged and hung loose over the
+# 30 mm bridge of the support test print. Thick bridges can fuse to tree supports under them (OrcaSlicer
+# issue #16011), which bridge_no_support avoids. Internal thick bridges + an extra external bridge layer,
+# as the Orca wiki recommends; overhang walls reversed on even layers (internal walls only).
 BRIDGE_COMMON = {
-    "thick_bridges": "0", "thick_internal_bridges": "1", "bridge_flow": "0.9", "internal_bridge_flow": "1",
+    "thick_bridges": "1", "thick_internal_bridges": "1", "bridge_flow": "0.9", "internal_bridge_flow": "1",
     "bridge_density": "100%", "enable_extra_bridge_layer": "external_bridge_only",
-    "detect_overhang_wall": "1", "extra_perimeters_on_overhangs": "1",
+    "detect_overhang_wall": "1",
+    # off (Orca's default): it fills overhang areas with concentric loops, also where supports hold them,
+    # which left a wavy, stringy underside on the supported lip in the test print
+    "extra_perimeters_on_overhangs": "0",
     "overhang_reverse": "1", "overhang_reverse_internal_only": "1",
     # Orca forces the threshold to 0% whenever internal_only is on (ConfigManipulation.cpp); anything else
     # makes every load of the preset show up as "modified"
@@ -227,6 +234,14 @@ FILAMENTS = [
     ("Generic Iran", "ABS", "ABS", 255, 260, 235, 270, 90, 95, 10, 0.98, ABS_COOL),
 ]
 
+# Calibrated pressure advance (Orca "Pressure advance" pattern, Kobra 3 Combo, 0.4 hardened steel nozzle).
+# Orca's own PA stays disabled (inherited enable_pressure_advance = 0): the app writes this value into the
+# G-code per ACE slot (kobra3/pressure.py), where the user can change it. Uncalibrated filaments keep the
+# printer's stock M900 K0.051 from the start G-code.
+PRESSURE_ADVANCE = {
+    "Generic Iran PLA @K3 Combo HS": 0.04,  # 2026-11-08, 215 °C, sharpest corners 0.032-0.048
+}
+
 TYPE = {"PLA": "PLA", "PLA+": "PLA", "PLA HS": "PLA", "PLA Matte": "PLA", "PETG": "PETG", "ABS": "ABS"}
 
 for vendor, prod, b, t, t0, lo, hi, bt, bt0, vol, flow, extra in FILAMENTS:
@@ -239,6 +254,8 @@ for vendor, prod, b, t, t0, lo, hi, bt, bt0, vol, flow, extra in FILAMENTS:
          "nozzle_temperature_range_low": [str(lo)], "nozzle_temperature_range_high": [str(hi)],
          "filament_max_volumetric_speed": [str(vol)], "filament_flow_ratio": [f"{flow:.2f}"],
          **bed(bt, bt0), **extra}
+    if name in PRESSURE_ADVANCE:
+        f["pressure_advance"] = [f"{PRESSURE_ADVANCE[name]:g}"]
     write("filament", name, f, sid)
 
 print("ok")

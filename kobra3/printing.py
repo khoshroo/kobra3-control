@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import hashlib
 
-from . import config
+from . import config, pressure
 from .discovery import find_printer
 from .gcode import ace_mapping, used_filaments
 from .gcode_live import remember_job
@@ -39,6 +39,8 @@ def send_and_print(filename: str, data: bytes, mapping: list[dict] | None = None
         slots = k.ace().get("slots", [])
         if mapping is None:
             mapping = ace_mapping(used_filaments(data), slots)
+        # each slot's pressure advance from the ACE tab (fresh config: the GUI's copy may be old)
+        data = pressure.apply(data, pressure.values_for(mapping, slots))
         say("uploading")
         remote = upload_file(ip, filename, data)
         say("starting")

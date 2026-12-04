@@ -27,7 +27,8 @@ kobra3/
   discovery.py   find printers: parallel probe of local subnets on TCP 18910 (/info)
   gcode.py       which filaments a .gcode/.gcode.3mf uses; automatic & manual ACE slot mapping
   gcode_live.py  Persian explanation of each G-code line; estimate the current line (layer + time); job copies
-  printing.py    send_and_print(): check idle -> upload -> start with mapping (used by GUI and bridge)
+  printing.py    send_and_print(): check idle -> per-slot pressure advance -> upload -> start with mapping
+  pressure.py    pressure advance per ACE slot (ACE tab input, preset default); inserted after every T<n>
   bridge.py      OctoPrint-compatible API + status page for Orca's Device tab
   orca.py        find Orca data dirs; install presets (with backup); export edited presets back
   orca_sync.py   ACE slots -> Orca's remembered filament list (OrcaSlicer.conf), flush matrix; Orca must be closed
@@ -50,6 +51,7 @@ tools/
   flatten.py       resolves "inherits" chains (needs Orca 2.4 JSON system profiles) for CLI slicing
   slice_test.sh    slices a model with every preset via the Orca CLI; prints time/grams/result (SUPPORT=1)
   make_test_models.py  writes tools/models/support_test.stl (bridge + flat lip + 45° wall)
+  support_check.py     checks a sliced support_test: supports + interface under bridge and lip
   screenshot.py    renders every GUI tab to PNG, connected to the real printer (offscreen)
 tests/             pytest: gcode mapping, profile rules, Persian strings/Jalali, bridge HTTP
 packaging/         systemd unit + .desktop templates (@APP@/@VENV@/@BIN@ filled by install.sh)
@@ -101,7 +103,12 @@ tools/slice_test.sh                                             # real Orca CLI 
 - **Process tiers / seam / support / bridge settings**: edit `TIERS`, `SEAM_COMMON`, `SUPPORT_COMMON`,
   `BRIDGE_COMMON` in `gen_presets.py`, regenerate. Support Z gaps must be whole layers (Orca rounds them
   for Organic and with a prime tower; tests enforce it). Check supports with
-  `SUPPORT=1 ARRANGE=0 tools/slice_test.sh profiles /tmp/x tools/models/support_test.stl`.
+  `SUPPORT=1 ARRANGE=0 tools/slice_test.sh profiles /tmp/x tools/models/support_test.stl`, then
+  `python3 tools/support_check.py /tmp/x/*/*.gcode` (lip supported with an interface, bridge unsupported, first
+  layer over both straight bridge lines?). "It sliced" is not enough: a first version printed the supported
+  lip as loops (`extra_perimeters_on_overhangs=1`), found only in a real print. Bridges are thick and never
+  supported (`thick_bridges=1` + `bridge_no_support=1`; thick bridges fuse to tree supports, Orca #16011).
+  `ONLY="<process>|<filament>"` slices one pair.
 - **Machine preset or the "Anycubic … @Kobra 3 Combo HS 0.4" filaments**: hand-edited JSON.
 - Rules enforced by `tests/test_profiles.py`: name == file name; `from: User`; has `inherits` and a
   `.info` with `base_id`; `compatible_printers` contains the Combo machine preset; every filament
@@ -153,6 +160,17 @@ printer's entry in `OrcaSlicer.conf` → `orca_presets` (`filament`, `filament_0
 `PresetBundle::export_selections/load_selections`. Orca rewrites the file when it exits, so `sync()`
 refuses while Orca runs, and it backs the file up first. Flush volumes use Orca's colour formula
 (`FlushVolCalc.cpp`). If a future Orca changes these keys, re-read those functions.
+
+## Pressure advance per slot
+
+`kobra3/pressure.py`. The ACE tab has a value per slot (config `ace_pa`: `{"<slot>": {"preset", "value"}}`,
+dropped when the slot's preset changes). Default: the preset's `pressure_advance` (calibrated values in
+`PRESSURE_ADVANCE` in `tools/gen_presets.py`; Orca's own `enable_pressure_advance` stays 0 so Orca writes
+nothing), else the printer's stock 0.051 (`M900 K0.051` in the start G-code). `send_and_print()` inserts
+`SET_PRESSURE_ADVANCE ADVANCE=<v>` after every `T<n>` using the print's ACE mapping (no tool change: after the
+first `M900`, else before the first layer). The firmware runs it from a file (whitelist) and applies it
+(`kinematics_extruder.go`). A later value in the file wins (calibration patterns). Files already on the
+printer and `.gcode.3mf` are not changed.
 
 ## G-code reference
 

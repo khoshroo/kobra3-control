@@ -5,6 +5,7 @@
 # usage: tools/slice_test.sh [profiles-dir] [work-dir] [model]
 #   defaults: ./profiles, a temp dir, Orca's bundled 3DBenchy
 #   SUPPORT=1 ARRANGE=0 tools/slice_test.sh profiles /tmp/x tools/models/support_test.stl   -> supports on
+#   ONLY="0.28mm Balanced @K3 Combo HS|Generic Iran PLA @K3 Combo HS" tools/slice_test.sh ...  -> one pair only
 #   (ARRANGE=0 keeps the model where the file puts it; Orca's CLI arrange can land it on the 2 mm border)
 # needs: OrcaSlicer flatpak 2.5+ (slicer) AND the readable JSON system profiles of a flatpak
 #        "stable" Orca 2.4 install (flatten.py resolves "inherits" from them; 2.5 packs them in .opc).
@@ -30,5 +31,6 @@ run() { # proc fil
   local g=$(grep -a '^; total filament used \[g\]' "$o"/*.gcode 2>/dev/null | cut -d= -f2)
   printf '%-34s | %-34s | %-14s | %6s g | %s\n' "$1" "$2" "$t" "$g" "$rc"
 }
+if [ -n "$ONLY" ]; then run "${ONLY%%|*}" "${ONLY#*|}"; exit; fi   # ONLY="<process>|<filament>": just that pair
 for f in "$ST"/process/*.json; do run "$(basename "$f" .json)" "Xtrusion PLA Plus @K3 Combo HS"; done
 for f in "$ST"/filament/*.json; do run "0.20mm Balanced @K3 Combo HS" "$(basename "$f" .json)"; done

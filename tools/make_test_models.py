@@ -12,7 +12,7 @@ support_test.stl — 60 × 20 × 19 mm, one solid piece, side view (X right, Z u
        |___|                |  45° wall
       x0   8               38  46       60
 
-- the 30 mm bridge is longer than max_bridge_length (10 mm), so tree supports go under it;
+- the 30 mm bridge is shorter than max_bridge_length (50 mm): it prints in the air as a thick bridge;
 - the lip is a flat overhang: supports must hold it and come off cleanly;
 - the right leg's slope is 45°, which should print without support.
 Print it with supports on to judge removal and the underside.

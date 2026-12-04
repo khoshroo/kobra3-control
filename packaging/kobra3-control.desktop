@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Kobra 3 Control
-Name[fa]=کنترل کوبرا ۳
+Name[fa]=کبرا ۳ کوفتی من
 Comment=Control an Anycubic Kobra 3 over the local network
 Comment[fa]=کنترل پرینتر Anycubic Kobra 3 از روی شبکهٔ محلی
 Exec=@BIN@ gui
