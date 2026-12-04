@@ -121,7 +121,7 @@ PLA و PETG تقریباً به هم نمی‌چسبند. اگر لایهٔ تم
 نکته‌ها:
 - تراست‌فیل در حال حاضر فقط PLA عرضه می‌کند. ایکستروژن هم PLA معمولی یا PETG معمولی ندارد.
 - **ABS روی Kobra 3 بدون محفظه:** حتماً Brim بزنید. اگر می‌شود، دور پرینتر را بپوشانید.
-- **Pressure advance:** Pressure advance خود Orca در پروفایل‌ها خاموش است. عدد کالیبره‌شده در `pressure_advance` پروفایل می‌ماند و برنامه آن را برای هر اسلات ACE در G-code می‌نویسد (README، بخش «Pressure advance هر اسلات»). کالیبره‌شده تا الان: Generic Iran PLA = ۰٫۰۴ (تست PA Pattern در ۲۱۵ درجه، ۸ نوامبر ۲۰۲۶؛ تیزترین گوشه‌ها بین ۰٫۰۳۲ و ۰٫۰۴۸). بقیه با ۰٫۰۵۱، عدد خود پرینتر، چاپ می‌شوند. عدد جدید را در `PRESSURE_ADVANCE` در `tools/gen_presets.py` بگذارید.
+- **Pressure advance:** Pressure advance خود Orca در پروفایل‌ها خاموش است. عدد کالیبره‌شده در `pressure_advance` پروفایل می‌ماند و برنامه آن را برای هر اسلات ACE در G-code می‌نویسد (README.fa.md، بخش «Pressure advance هر اسلات»). کالیبره‌شده تا الان: Generic Iran PLA = ۰٫۰۴ (تست PA Pattern در ۲۱۵ درجه، ۸ نوامبر ۲۰۲۶؛ تیزترین گوشه‌ها بین ۰٫۰۳۲ و ۰٫۰۴۸). بقیه با ۰٫۰۵۱، عدد خود پرینتر، چاپ می‌شوند. عدد جدید را در `PRESSURE_ADVANCE` در `tools/gen_presets.py` بگذارید.
 - این اعداد نقطهٔ شروع‌اند. برای هر برند و هر رنگ، از منوی Calibration در Orca تست‌های Temperature، Flow rate و Max flowrate را بگیرید.
 
 ## اضافه کردن یا تغییر پروفایل

@@ -1,164 +1,130 @@
-<div dir="rtl">
+# Kobra 3 Control
 
-# کبرا ۳ کوفتی من
+**Print from OrcaSlicer on Linux to an Anycubic Kobra 3 Combo, multi-colour with the ACE Pro, over your local network.**
 
-برنامه‌ای برای کنترل پرینتر **Anycubic Kobra 3 Combo** (با **ACE Pro**) از روی کامپیوتر، از راه شبکهٔ محلی (حالت LAN). برای استفاده از آن به اینترنت یا حساب Anycubic نیازی نیست.
+[![tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-همراه برنامه این‌ها هم نصب می‌شوند:
+[فارسی](README.fa.md) · [Protocol notes](docs/protocol.md) · [Profiles](docs/profiles.md) · [Developer guide](AGENTS.md)
 
-- **پل ارتباطی OrcaSlicer**: با آن، دکمهٔ «Upload and Print» در Orca فایل را مستقیم روی پرینتر می‌فرستد، چاپ را شروع می‌کند و هر رنگ را به اسلات درستِ ACE می‌دهد.
-- **پروفایل‌های آمادهٔ Orca**: یک پرینتر، ۱۵ پروفایل کیفیت چاپ و ۱۴ پروفایل فیلامنت، از جمله برندهای ایرانی ایکستروژن و تراست‌فیل.
+Anycubic Slicer Next does not run on many Linux distributions, and OrcaSlicer cannot print directly to a
+Kobra 3 on stock firmware. This project fills the gap. It is a desktop app, a small local bridge and a set of
+tuned OrcaSlicer presets. Together they let Orca's **Upload and Print** button start the job on the printer,
+with every colour mapped to the right ACE Pro slot. No cloud and no Anycubic account are needed.
 
----
+> [!IMPORTANT]
+> **The user interface is in Persian (right-to-left).** The OrcaSlicer bridge, the presets, the installer
+> and the command line work the same for everyone. All UI text lives in [`kobra3/gui/strings.py`](kobra3/gui/strings.py),
+> so translations are welcome.
 
-## امکانات
-
-| بخش | چه کار می‌کند |
+| ACE Pro slots | OrcaSlicer bridge |
 |---|---|
-| **وضعیت** | حالت پرینتر، دمای نازل و بستر، فایل در حال چاپ، درصد پیشرفت، لایه، زمان باقی‌مانده. دکمه‌های توقف موقت، ادامه و لغو. موقع چاپ، خط G-code در حال اجرا و خط‌های قبل و بعدش را با توضیح فارسی هر خط نشان می‌دهد («چاپ کمانی ساعت‌گرد تا…»، «سرعت فن قطعه روی ۵۰٪»). |
-| **ACE Pro** | جنس و رنگ هر چهار اسلات، اسلاتی که الان داخل نازل است، وضعیت خشک‌کن، دما و رطوبت داخل ACE. انتخاب پروفایل Orca و عدد Pressure advance برای هر اسلات، و دکمهٔ «فرستادن فیلامنت‌ها به Orca». |
-| **فایل‌ها** | فهرست فایل‌های روی حافظهٔ پرینتر یا فلش. چاپ یک فایل (با انتخاب اسلات برای هر رنگ) و حذف فایل. |
-| **ارسال فایل** | یک فایل `.gcode` یا `.gcode.3mf` از کامپیوتر انتخاب می‌کنید. برنامه رنگ‌هایش را می‌خواند، اسلات‌ها را خودش پیشنهاد می‌دهد و با یک دکمه چاپ را شروع می‌کند. |
-| **پروفایل‌های Orca** | نصب یا به‌روزرسانی پروفایل‌ها در OrcaSlicer، و ذخیرهٔ تغییراتی که داخل Orca داده‌اید. |
-| **راهنمای G-code** | جدول همهٔ دستورهای G-code کبرا ۳ با توضیح فارسی، جست‌وجو و مثال، به‌اضافهٔ یک آموزش قدم‌به‌قدم. بدون اینترنت هم کار می‌کند. نسخهٔ متنی‌اش: [docs/gcode.md](docs/gcode.md). |
-| **تنظیمات** | آی‌پی پرینتر (معمولاً لازم نیست)، تراز خودکار بستر، وضعیت پل ارتباطی و فهرست ارسال‌های اخیر از Orca. |
+| ![ACE Pro tab](docs/screenshots/ace.png) | ![Settings tab with the OrcaSlicer bridge](docs/screenshots/settings.png) |
+| **OrcaSlicer presets** | **G-code reference** |
+| ![Orca profiles tab](docs/screenshots/orca-profiles.png) | ![G-code reference tab](docs/screenshots/gcode-guide.png) |
 
-برنامه پرینتر را خودش روی شبکه پیدا می‌کند. اگر آی‌پی پرینتر عوض شود (مثلاً بعد از ریستارت مودم)، دوباره از روی شماره سریالش پیدایش می‌کند.
+## Features
 
----
+- **Direct printing from OrcaSlicer.** The bridge offers an OctoPrint-compatible API on `127.0.0.1:7126`.
+  Orca's *Upload and Print* uploads the file, starts it and maps each colour to an ACE slot.
+- **ACE Pro → Orca.** One click puts the loaded slots into Orca as filaments 1…n. Each one gets the slot's
+  colour, a matching preset and a flush-volume matrix from Orca's own formula.
+- **Pressure advance per slot.** Each ACE slot can have its own value. It is inserted after every tool
+  change when a file is sent.
+- **30 OrcaSlicer presets.** For a 0.4 mm hardened-steel nozzle: 15 process presets (5 layer heights ×
+  Fast / Balanced / Quality) and 14 filament presets. These include Anycubic filaments and the Iranian brands
+  Xtrusion and Trustfil. Sources and reasoning are in [docs/profiles.md](docs/profiles.md).
+- **Printer status and control.** Temperatures, progress, layer and time left. Pause, resume and cancel, the
+  light, and the files on the printer.
+- **Live G-code panel.** Shows the line being printed and its neighbours, each explained in plain language.
+  The position is an estimate; see [Limitations](#limitations).
+- **G-code reference.** Every command the published Kobra 3 firmware registers, and whether it runs from a
+  print file ([docs/gcode.md](docs/gcode.md), in Persian).
+- **Automatic discovery.** Finds the printer on the local network and finds it again by serial number when
+  its IP changes.
+- **Safe installer.** Per user, no root. It backs up OrcaSlicer's presets before touching them and keeps
+  your presets and settings on update and uninstall.
 
-## نصب روی یک کامپیوتر دیگر
+## Requirements
 
-پیش‌نیازها: لینوکس، پایتون ۳.۱۱ یا جدیدتر، و اینترنت برای بار اول (حدود ۱۰۰ مگابایت برای Qt دانلود می‌شود).
+- An **Anycubic Kobra 3 Combo** with **ACE Pro**, on **stock firmware** with **LAN Mode** turned on in the
+  printer's network settings. The printer and the computer must be on the same network.
+- Linux with Python 3.11 or newer. It is developed and used on Debian. Any distribution with Python and Qt 6
+  libraries should work.
+- [OrcaSlicer](https://github.com/SoftFever/OrcaSlicer) 2.x (Flatpak, AppImage or native), opened at least
+  once so that its config folder exists.
+
+## Install
 
 ```bash
-sudo apt install python3 python3-venv libxcb-cursor0
-```
-
-پوشهٔ پروژه را روی کامپیوتر جدید کپی کنید و داخلش این را بزنید:
-
-```bash
+sudo apt install git python3 python3-venv libxcb-cursor0   # Debian/Ubuntu; use your distro's equivalents
+git clone <this repository> kobra3-control
+cd kobra3-control
 ./install.sh
 ```
 
-نصب‌کننده این کارها را انجام می‌دهد:
+The installer:
 
-1. برنامه را در `~/.local/share/kobra3-control` نصب می‌کند و آیکونش را به منو اضافه می‌کند.
-2. پل ارتباطی OrcaSlicer را به‌صورت سرویس راه می‌اندازد، تا با هر بار روشن شدن کامپیوتر خودش اجرا شود.
-3. پرینتر را روی شبکه پیدا می‌کند و آدرسش را ذخیره می‌کند.
-4. اول از پروفایل‌های فعلی OrcaSlicer نسخهٔ پشتیبان می‌گیرد، بعد پروفایل‌های این برنامه را نصب می‌کند.
+1. copies the app to `~/.local/share/kobra3-control` and adds a menu entry;
+2. installs the bridge as the systemd user service `kobra3-bridge.service`;
+3. finds the printer on the network and saves its address;
+4. backs up OrcaSlicer's `user/` folder, then installs the presets.
 
-> OrcaSlicer باید دست‌کم **یک بار** روی آن کامپیوتر باز شده باشد تا پوشهٔ تنظیماتش ساخته شود. اگر نشده بود، بعداً از تب «پروفایل‌های Orca» دکمهٔ نصب را بزنید.
-
-گزینه‌های نصب‌کننده:
-
-| گزینه | کاربرد |
+| Option | Effect |
 |---|---|
-| `--no-profiles` | به پروفایل‌های OrcaSlicer دست نزن |
-| `--no-service` | پل ارتباطی را به‌صورت سرویس نصب نکن |
-| `--no-desktop` | به منو اضافه نکن |
+| `--no-profiles` | don't touch OrcaSlicer presets |
+| `--no-service` | don't install the bridge service |
+| `--no-desktop` | don't add a menu entry |
 
-برای به‌روزرسانی، کافی است دوباره `./install.sh` را بزنید.
+To update, pull and run `./install.sh` again. `./uninstall.sh` removes the app but keeps presets, backups and
+settings. `./uninstall.sh --purge` removes everything.
 
-### حذف برنامه
+## Printing from OrcaSlicer
+
+1. Select the printer preset **Anycubic Kobra 3 Combo ACE Pro 0.4 nozzle** and a `@K3 Combo HS` process preset.
+2. Optional: close Orca, open the app's **ACE Pro** tab, pick a preset per slot and press
+   **«فرستادن فیلامنت‌ها به Orca»** (*send filaments to Orca*). Then reopen Orca.
+3. Slice and press **Upload and Print**.
+
+> [!WARNING]
+> **Never use plain "Upload".** On stock firmware an uploaded file that is not started leaves the printer
+> stuck on *downloading files* until you power-cycle it. The bridge refuses upload-only requests for this
+> reason.
+
+## Command line
 
 ```bash
-./uninstall.sh
+kobra3-control                      # the GUI
+kobra3-control discover             # find printers on the local network
+kobra3-control status               # printer status as JSON
+kobra3-control profiles list|install|export
+kobra3-control ace-to-orca --dry-run
 ```
 
-برنامه حذف می‌شود، ولی پروفایل‌ها، نسخه‌های پشتیبان و تنظیمات سر جایشان می‌مانند. پروفایل‌های داخل OrcaSlicer هم دست نمی‌خورند. برای پاک کردن همه‌چیز، `./uninstall.sh --purge` را بزنید.
+From a checkout, use `.venv/bin/python -m kobra3 <command>` instead.
 
----
+## Limitations
 
-## روی خود پرینتر
+- Tested on **one** Kobra 3 Combo + ACE Pro with firmware **2.4.6.7**. Other firmware versions may behave differently.
+- Pause, resume, cancel, light and file delete follow the protocol but have **not been verified on a real
+  printer** yet. They are marked in the app and in [docs/protocol.md](docs/protocol.md).
+- The firmware reports only the current layer, not the current line. The live G-code panel places the
+  layer exactly and estimates the position inside it by time.
+- Stock firmware has no network command for raw G-code (no terminal). G-code reaches the printer only inside
+  a print file.
 
-از منوی تنظیمات شبکهٔ پرینتر، **LAN Mode** را روشن کنید. پرینتر و کامپیوتر باید به یک شبکه وصل باشند.
+## Contributing
 
----
+Bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first, especially the
+safety rules: some commands move or heat a real machine.
 
-## چاپ از OrcaSlicer
+## Disclaimer
 
-1. پرینتر **Anycubic Kobra 3 Combo ACE Pro 0.4 nozzle** را انتخاب کنید.
-2. یکی از پروفایل‌های کیفیت چاپ `@K3 Combo HS` و فیلامنت‌های مناسب را انتخاب کنید. ساده‌ترین راه: بخش «فیلامنت‌های ACE در Orca» در پایین.
-3. اسلایس کنید و در پنجرهٔ ارسال **Upload and Print** را بزنید.
+This is an **unofficial** project. It is not affiliated with, endorsed by or supported by Anycubic.
+"Anycubic", "Kobra" and "ACE Pro" are trademarks of their owners. You use this software at your own risk.
+It talks to a machine that heats up and moves, so stay near your printer.
 
-> **فقط «Upload» را نزنید.** فریمور اصلی پرینتر بعد از دریافت فایل منتظر فرمان شروع می‌ماند و روی «downloading files» گیر می‌کند. پل ارتباطی جلوی این را می‌گیرد و خطا می‌دهد.
+## License
 
-رنگ‌ها خودکار به اسلات‌ها داده می‌شوند. اول اسلاتی با همان شماره امتحان می‌شود، به شرطی که جنسش یکی باشد. اگر نبود، اسلاتی با همان جنس و نزدیک‌ترین رنگ انتخاب می‌شود. نتیجه را در تب «تنظیمات» برنامه و در تب Device خود Orca می‌بینید.
-
-### فیلامنت‌های ACE در Orca
-
-به‌جای اینکه فیلامنت‌ها و رنگ‌ها را در Orca دستی بچینید، برنامه این کار را می‌کند:
-
-1. OrcaSlicer را ببندید.
-2. در تب **ACE Pro** زیر هر اسلات، پروفایل درست را انتخاب کنید (مثلاً اگر PLA اسلات ۳ مال ایکستروژن است، `Xtrusion PLA Plus`). انتخاب‌ها ذخیره می‌شوند و دفعهٔ بعد لازم نیست تکرار کنید.
-3. **«فرستادن فیلامنت‌ها به Orca»** را بزنید.
-4. Orca را باز کنید و پروژهٔ تازه بسازید: فیلامنت ۱ همان اسلات اول پر است، فیلامنت ۲ اسلات پر بعدی و همین‌طور تا آخر، با رنگ و پروفایل درست. حجم تخلیه بین رنگ‌ها هم با فرمول خود Orca حساب شده است.
-
-### Pressure advance هر اسلات
-
-زیر پروفایل هر اسلات در تب **ACE Pro** یک خانهٔ **Pressure advance** هست. موقع فرستادن فایل (از Orca یا از تب «ارسال فایل»)، برنامه عدد هر اسلات را بعد از هر تعویض فیلامنت در G-code می‌نویسد، پس هر فیلامنت با عدد خودش چاپ می‌شود.
-
-- **پیش‌فرض:** اگر فیلامنت کالیبره شده باشد، عدد خود پروفایلش (الان PLA ایرانی: ۰٫۰۴)؛ وگرنه ۰٫۰۵۱، عدد خود پرینتر.
-- عدد دیگری بنویسید و Enter بزنید تا ذخیره شود. دکمهٔ «پیش‌فرض» آن را برمی‌گرداند. اگر پروفایل اسلات را عوض کنید، عددِ پروفایل جدید می‌آید.
-- عدد درست را با **Calibration ← Pressure advance ← PA Pattern** در Orca پیدا کنید. فایل‌هایی که خودشان Pressure advance دارند (مثل همین تست) از آن خط به بعد عدد خودشان را به کار می‌برند.
-- فایل‌هایی که از قبل روی حافظهٔ پرینتر هستند، یا فایل‌های `.gcode.3mf`، تغییر نمی‌کنند.
-
-موقع چاپ هر رنگ از همان اسلاتی برداشته می‌شود که از آن آمده. قبل از هر تغییر، نسخهٔ پشتیبانی از تنظیمات Orca در `~/.local/share/kobra3-control/backups` ذخیره می‌شود. اگر پروژهٔ ذخیره‌شده‌ای (3mf) را باز کنید، فیلامنت‌های خود آن پروژه می‌آید، نه این‌ها.
-
----
-
-## پروفایل‌ها
-
-جزئیات کامل، منابع و دلیل هر عدد در [docs/profiles.md](docs/profiles.md) آمده است.
-
-**کیفیت چاپ:** برای هر ارتفاع لایه (۰٫۱۲، ۰٫۱۶، ۰٫۲۰، ۰٫۲۴ و ۰٫۲۸) سه پروفایل هست:
-
-- **Fast**: سریع؛ دو دیواره و شتاب بالا.
-- **Balanced**: تعادل بین سرعت و کیفیت؛ سه دیواره.
-- **Quality**: بهترین کیفیت ظاهری؛ دیوارهٔ بیرونی آهسته.
-
-در همهٔ این پروفایل‌ها درز (Seam) تا جای ممکن پنهان شده است. درز به گوشه‌ها برده می‌شود، و روی سطح‌های گرد که گوشه‌ای ندارند، به‌صورت شیب‌دار زده می‌شود (Scarf).
-
-**فیلامنت:**
-
-| برند | محصولات |
-|---|---|
-| ایکستروژن | PLA Plus، PLA Matte، PETG Pro، ABS Plus، ABS Premium |
-| تراست‌فیل | Pro PLA، PLA Plus |
-| عمومی ایرانی | PLA، PETG، ABS (برای برندهایی که پروفایل جدا ندارند) |
-| Anycubic | PLA، PLA High Speed، PLA Matte، PETG |
-
-همهٔ این پروفایل‌ها برای **نازل فولادی سخت‌کاری‌شده** تنظیم شده‌اند: دما حدود ۵ درجه بالاتر از توصیهٔ سازنده است و حداکثر جریان کمی پایین‌تر.
-
-**اگر داخل Orca پروفایلی را عوض کردید:** در تب «پروفایل‌های Orca» دکمهٔ «برداشتن تغییرات از Orca» را بزنید تا تغییرات در برنامه هم ذخیره شود و با نصب‌های بعدی از دست نرود.
-
----
-
-## رفع اشکال
-
-| مشکل | راه‌حل |
-|---|---|
-| پرینتر پیدا نمی‌شود | پرینتر روشن است؟ روی LAN Mode است؟ به همان وای‌فای کامپیوتر وصل است؟ دکمهٔ «پیدا کردن پرینتر» را بزنید. |
-| پرینتر روی «downloading files» گیر کرده | پرینتر را خاموش و روشن کنید. از Orca همیشه «Upload and Print» بزنید. |
-| بعد از لغو چاپ، نازل داغ مانده | از صفحهٔ خود پرینتر Cool down را بزنید. فرمان‌های LAN دمای حالت بیکار را تنظیم نمی‌کنند. |
-| خطای فیلامنت هنگام شروع | فیلامنت درست در اسلات ACE جا نیفتاده است. از صفحهٔ پرینتر دوباره بارگذاری‌اش کنید. |
-| تب Device در Orca خطا می‌دهد | در تب «تنظیمات» برنامه وضعیت پل ارتباطی را ببینید و «راه‌اندازی دوباره» را بزنید. |
-| برنامه باز نمی‌شود (خطای Qt / xcb) | `sudo apt install libxcb-cursor0` |
-
----
-
-## محدودیت‌ها (فریمور اصلی)
-
-- **خط G-code در حال اجرا تخمینی است.** پرینتر فقط شمارهٔ لایه را گزارش می‌کند، نه شمارهٔ خط. لایه دقیق است و جای داخل لایه از روی زمان حساب می‌شود؛ هر لایه که تمام می‌شود، تخمین سرعت پرینتر دقیق‌تر می‌شود. برای این کار محتوای فایل لازم است: فایل‌هایی که از این برنامه یا از Orca (با پل ارتباطی) فرستاده شوند، خودکار نگه داشته می‌شوند. برای بقیه، دکمهٔ «انتخاب فایل G-code» را بزنید.
-- **ارسال G-code دستی** (مثل ترمینال) ممکن نیست. فریمور اصلی چنین فرمانی روی شبکه ندارد؛ G-code فقط داخل فایل چاپ به پرینتر می‌رسد. اینکه کدام دستورها از داخل فایل اجرا می‌شوند، در تب «راهنمای G-code» آمده است.
-- **دوربین:** برنامه آن را پشتیبانی می‌کند، ولی این پرینتر ماژول دوربین ندارد و پرینتر جواب می‌دهد «دوربین وصل نیست».
-- **دکمه‌های امتحان‌نشده:** توقف موقت، ادامه، لغو، چراغ و حذف فایل از روی مستندات پروتکل ساخته شده‌اند، ولی هنوز روی این پرینتر امتحان نشده‌اند. کنارشان یک راهنمای کوچک این را یادآوری می‌کند. در [docs/protocol.md](docs/protocol.md) فهرست دقیق آمده است.
-
----
-
-## برای توسعه‌دهنده‌ها و ایجنت‌ها
-
-راهنمای فنی (معماری، تست‌ها، اضافه کردن پروفایل یا صفحه، قواعد متن فارسی) در [AGENTS.md](AGENTS.md) است.
-
-</div>
+[GNU General Public License v3.0](LICENSE). The bundled Vazirmatn fonts are under the SIL Open Font License
+([assets/fonts/OFL.txt](assets/fonts/OFL.txt)).

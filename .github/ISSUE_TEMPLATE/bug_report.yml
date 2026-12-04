@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove your printer's IP address and serial number from logs and screenshots before posting.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: printer
+    attributes:
+      label: Printer and firmware
+      placeholder: Kobra 3 Combo + ACE Pro, firmware 2.4.6.7
+    validations:
+      required: true
+  - type: input
+    id: orca
+    attributes:
+      label: OrcaSlicer version and install type
+      placeholder: 2.3.1, Flatpak
+  - type: input
+    id: os
+    attributes:
+      label: Linux distribution and Python version
+      placeholder: Debian 13, Python 3.13
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "Bridge log: journalctl --user -u kobra3-bridge -n 100"
+      render: text

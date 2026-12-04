@@ -1,6 +1,6 @@
 # AGENTS.md — working on Kobra 3 Control
 
-Guide for AI agents and developers. The user-facing guide is the Persian [README.md](README.md).
+Guide for AI agents and developers. User-facing guides: [README.md](README.md) (English) and [README.fa.md](README.fa.md) (Persian, the full user guide).
 Read this whole file before changing anything; it lists the rules that keep the printer and the
 user's OrcaSlicer setup safe.
 
