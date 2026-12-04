@@ -2,7 +2,7 @@
 
 **Print from OrcaSlicer on Linux to an Anycubic Kobra 3 Combo, multi-colour with the ACE Pro, over your local network.**
 
-[![tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
+[![tests](https://github.com/khoshroo/kobra3-control/actions/workflows/tests.yml/badge.svg)](https://github.com/khoshroo/kobra3-control/actions/workflows/tests.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 [فارسی](README.fa.md) · [Protocol notes](docs/protocol.md) · [Profiles](docs/profiles.md) · [Developer guide](AGENTS.md)
@@ -58,7 +58,7 @@ with every colour mapped to the right ACE Pro slot. No cloud and no Anycubic acc
 
 ```bash
 sudo apt install git python3 python3-venv libxcb-cursor0   # Debian/Ubuntu; use your distro's equivalents
-git clone <this repository> kobra3-control
+git clone https://github.com/khoshroo/kobra3-control.git
 cd kobra3-control
 ./install.sh
 ```
